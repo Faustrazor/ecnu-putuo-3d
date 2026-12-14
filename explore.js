@@ -8,6 +8,7 @@ function press(id,on){$(id).setAttribute('aria-pressed',String(on))}
 function toast(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(toast.wait);toast.wait=setTimeout(()=>$('notice').hidden=true,2450)}
 function closeMap(){if($('atlas').open)$('atlas').close()}
 function ready(){
+  loadingCampus.finish();
   $('load').style.opacity='0';$('load').style.pointerEvents='none';
   setTimeout(()=>$('load').hidden=true,490);
 }
@@ -23,12 +24,22 @@ for(const p of places.slice(1)){
   $('labels').append(b);markers.set(p.id,b);
 }
 let currentPlace='gate',jumpPhoto;
+function address(id,mode='walk'){
+  if(!id||!/^https?:$/.test(location.protocol))return;
+  const url=new URL(location.href);
+  url.searchParams.delete('mode');url.searchParams.delete('place');
+  if(id!=='gate'&&mode!=='avenue')url.searchParams.set('place',id);
+  if(mode==='map'||(mode!=='walk'&&id!=='home'))url.searchParams.set('mode',mode);
+  if(url.href!==location.href)history.replaceState(null,'',url);
+}
 const shots=Object.entries(PHOTOS).flatMap(([id,photos])=>photos.map(pic=>({...pic,place:id})));
 let photoIndex=0;
 function picture(n) {
   photoIndex=(shots.length+n)%shots.length;
   const pic=shots[photoIndex],name=find(pic.place).name;
   $('photoTitle').textContent='校园实拍 · '+name;
+  $('photoStatus').hidden=false;$('photoStatus').textContent='正在载入实拍';
+  $('shot').style.opacity=0;
   $('shot').alt=pic.what;$('shot').src=assetPath('photos/'+pic.id+'.webp');
   $('photoName').textContent=pic.what+' · '+(pic.year?pic.year+' 年':'年份未注明');
   $('photoCount').textContent=String(photoIndex+1).padStart(2,'0')+' / '+shots.length;
@@ -42,6 +53,8 @@ $('photo').onclick=()=>{
 };
 $('beforePic').onclick=()=>picture(photoIndex-1);
 $('afterPic').onclick=()=>picture(photoIndex+1);
+$('shot').onload=()=>{$('photoStatus').hidden=true;$('shot').style.opacity=1};
+$('shot').onerror=()=>{$('photoStatus').hidden=false;$('photoStatus').textContent='照片未载入，可切换照片或查看原图'};
 $('gallery').addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();picture(photoIndex+(e.key==='ArrowRight'?1:-1));
@@ -158,6 +171,7 @@ function start(world) {
     selected=p?.id||'';chosen(selected);story(open?p:null);
   }
   function stopAuto(){
+    if(auto)address(selected||'gate',mode);
     auto=false;trail=false;paused=false;buttonMode();hints();
   }
   function flyTo(o,instant=false){
@@ -175,6 +189,7 @@ function start(world) {
     touched=false;
     if(mode==='walk'&&id!=='home'&&!inTour){land(p);return}
     updateSelection(p);flyTo(view(p),instant);hints();
+    if(!inTour)address(id,'fly');
   }
   function goMap(id,x,z){
     if(id){jump(id);return}
@@ -191,7 +206,7 @@ function start(world) {
     const [X,Z]=world.safe(x,z);
     feet={x:X,z:Z,angle,entrance:p?.id==='gate',pitch:p?.id==='gate'?-.226:p?.id==='library'?-.197:p?.id==='monument'?-.213:p?.id==='science'?-.171:p?.id==='siqun'?-.182:p?.id==='river'?.027:p&&['qunxian','office'].includes(p.id)?-.112:.014};
     updateSelection(p,false);mode='walk';buttonMode();touched=false;hints();
-    if(p&&!silent)toast(p.name+' · '+p.aka);
+    if(p&&!silent){address(p.id);toast(p.name+' · '+p.aka)}
     walkDist=0;
   }
   function above(){
@@ -261,7 +276,7 @@ function start(world) {
     if($('stopName').textContent!==current.name)$('stopName').textContent=current.name;
     $('line').style.transform='scaleX('+(walked/road.total)+')';
     if(last){
-      stopAuto();updateSelection(find('monument'),false);
+      stopAuto();updateSelection(find('monument'),false);address('monument');
       toast('已到三馆前广场 · 全程约 '+Math.round(road.total)+' 米');
     }
   }
@@ -269,7 +284,7 @@ function start(world) {
     land(find('gate'),0,0,true);
     auto=trail=true;touched=true;paused=false;
     $('notice').hidden=true;
-    buttonMode();hints();playPause();onFoot(0);
+    buttonMode();hints();playPause();onFoot(0);address('gate','avenue');
   }
   function stepTour(delta){
     if(!trail){station(step+delta);return}
@@ -519,14 +534,18 @@ function start(world) {
   requestAnimationFrame(draw);
 }
 async function boot(){
+  let world;
+  if(new URLSearchParams(location.search).get('mode')==='map'){offlineMap('map');return}
   try{
-    const world=await createCampus($('scene'));
-    if(!world){offlineMap();return}
-    start(world);
+    world=await createCampus($('scene'));
   }catch(e){
-    console.error(e);$('load').innerHTML='<strong>暂时无法绘制校园</strong><span></span><button class="main">重新载入</button>';
-    $('load').querySelector('span').textContent=e.message;
-    $('load').querySelector('button').onclick=()=>location.reload();
+    console.warn(e.message);
+    // Once a WebGL canvas has been opened it cannot be reused as a 2D one.
+    const old=$('scene');
+    old.replaceWith(old.cloneNode(false));
+    offlineMap('missing');return;
   }
+  if(!world){offlineMap();return}
+  try{start(world)}catch(e){console.error(e);loadingCampus.failed()}
 }
-requestAnimationFrame(()=>requestAnimationFrame(boot));
+requestAnimationFrame(()=>requestAnimationFrame(()=>boot().catch(e=>{console.error(e);loadingCampus.failed()})));

@@ -40,6 +40,8 @@
 
 下列 19 张历史照片来自 Wikimedia Commons。点击说明文字可查看原始文件、原题名、作者信息与许可。为方便网页加载，照片经缩放和 WebP 压缩，保留各自的原许可。下表以简短的中文说明标识内容。拍摄年代不同，尤其是东大门的石材与校名样式会与模型存在差异。
 
+载入画面用图 [intro.webp](textures/intro.webp) 为 Lt2818 的[丽娃河两岸实拍](https://commons.wikimedia.org/wiki/File:%E9%BA%97%E5%A8%83%E6%B2%B3.jpg)（2020）的缩小压缩版，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。页面根据屏幕尺寸裁切显示并叠加深色渐变。
+
 | 本地文件 | 说明与原图 | 拍摄年份 | 作者 | 许可 |
 | --- | --- | --- | --- | --- |
 | [c7.webp](photos/c7.webp) | [中山北路校门 · 翻新前](https://commons.wikimedia.org/wiki/File:East_China_Normal_University_-_Putuo_campus_10.jpg) | 2010 | Peter Potrowl | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |

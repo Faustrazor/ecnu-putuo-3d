@@ -53,7 +53,7 @@ async function createCampus(canvas){
   const U=materials.common,sky=new T.Mesh(new T.SphereGeometry(40,32,16),materials.sky);
   sky.frustumCulled=false;sky.renderOrder=9;scene.add(sky);
   const wake=()=>new Promise(r=>requestAnimationFrame(r));
-  const message=s=>{const el=document.getElementById('loadingText');if(el)el.textContent=s};
+  const message=loadingCampus.step;
   message('铺设河岸与道路');
   await wake();
   const g=masonry(scene,materials);
@@ -113,7 +113,7 @@ async function createCampus(canvas){
     const canReflect=y<116&&x>-228&&x<311&&z>-433&&z<415;
     if(!canReflect){U.reflectionOn.value=0;return}
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    if(!water.some(a=>frustum.intersectsSphere(a.mesh.geometry.boundingSphere)))return;
+    if(!water.some(a=>frustum.intersectsSphere(a.mesh.geometry.boundingSphere))){U.reflectionOn.value=0;return}
     U.reflectionOn.value=1;
     const need=prevRef.distanceToSquared(pos)>.018||refDir.dot(ahead)<.99976;
     if(!dirty&&!need&&t-refTime<3)return;

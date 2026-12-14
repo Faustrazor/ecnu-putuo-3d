@@ -1,20 +1,18 @@
 'use strict';
 // Metre-scaled surfaces, shadow maps, contact occlusion, view-dependent glass and water.
 // All images are local. Offline builds provide the same files as embedded URLs.
-const assetPath=path=>globalThis.EMBEDDED_FILES?.[path]||path+'?v=20261214.2';
+const assetPath=loadingCampus.assetPath;
 async function loadMaterials(){
   const T=THREE;
-  const load=async(name)=>{
-    const img=new Image();img.decoding='async';img.src=assetPath('textures/'+name);
-    await img.decode();return img;
-  };
   const texture=(img,repeat=false)=>{
     const map=new T.Texture(img);map.flipY=false;
     map.anisotropy=4;
     if(repeat)map.wrapS=map.wrapT=T.RepeatWrapping;
     map.needsUpdate=true;return map;
   };
-  const [tiles,heaven,signs,leaves]=await Promise.all(['surfaces.webp','sky.webp','type.png','woodland.webp'].map(load));
+  const [tiles,heaven,signs,leaves]=await loadingCampus.images;
+  if(!tiles||!heaven||!signs||!leaves)throw new Error('缺少校园纹理');
+  await Promise.all([tiles,heaven,signs,leaves].map(i=>i.decode()));
   const c=document.createElement('canvas');c.width=c.height=512;
   const g=c.getContext('2d',{willReadFrequently:true}),pixels=new Uint8Array(512*512*16*4);
   for(let i=0;i<16;i++){

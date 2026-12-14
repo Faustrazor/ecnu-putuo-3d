@@ -18,7 +18,7 @@
 | 实拍对照 | 打开照片可左右切换历史实拍，查看拍摄年份与出处，或点「前往此处」回到模型。 |
 | 光照与声音 | 右上角切换日间、黄昏和夜晚。环境音默认关闭。 |
 
-可在页面地址后添加 `?place=river` 从丽虹桥出发，或添加 `?mode=fly&place=science` 俯看理科三馆。可选地点为 `home`、`gate`、`qunxian`、`siqun`、`chishui`、`office`、`library`、`river`、`island`、`field`、`monument` 和 `science`。
+点选地标后，可复制浏览器地址分享该地点的预设视角。例如，添加 `?place=river` 从丽虹桥出发，或添加 `?mode=fly&place=science` 俯看理科三馆。可选地点为 `home`、`gate`、`qunxian`、`siqun`、`chishui`、`office`、`library`、`river`、`island`、`field`、`monument` 和 `science`。
 
 ## 本地运行与发布
 
@@ -28,9 +28,9 @@
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-推荐启用硬件加速并使用支持 WebGL 2 的浏览器。缺少 WebGL 2 时提供平面导览。本站自带场景、贴图、实拍和渲染库，无需 API 密钥或构建工具。校方实景、原图和延伸阅读在新窗口打开，访问外部资料需要联网。
+推荐启用硬件加速并使用支持 WebGL 2 的浏览器。缺少 WebGL 2 时提供[平面导览](https://faustrazor.github.io/ecnu-putuo-3d/?mode=map)。本站自带场景、贴图、实拍和渲染库，无需 API 密钥。校方实景、原图和延伸阅读在新窗口打开，访问外部资料需要联网。
 
-GitHub Pages 发布源为 `main` 分支根目录。
+GitHub Pages 发布源为 `main` 分支根目录。仓库内自带可直接部署的 `application.js`。若修改源文件，运行 `node build.cjs` 重新合并脚本并更新缓存标识，随后一并提交 `application.js`、`index.html` 和改动的源文件即可。构建只用到 Node.js 标准库。
 
 ## 源码导读
 

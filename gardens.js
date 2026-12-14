@@ -13,9 +13,44 @@ function greenery(T,scene,materials) {
     for(let lod=0;lod<=1;lod++){
       const local=new T.Scene(),buf=masonry(local,materials),tr=(p)=>p.map(x=>x*10);
       if(!lod){
-        for(let [a,b,r1,r2] of s.limbs){
+        // Join the lower trunk in a continuous sweep. The root flare, main
+        // fork and branch collars share the same skeleton as the far views.
+        const deciduous=key!==4&&key!==5;
+        const tau=Math.PI*2;
+        if(deciduous){
+          const [bottom,mid,base,waist]=s.limbs[0],top=s.limbs[1][1];
+          const at=(mid[1]-bottom[1])/(top[1]-bottom[1]);
+          const ctrl=mid.map((x,j)=>(x-(1-at)**2*bottom[j]-at*at*top[j])/(2*at*(1-at)));
+          buf.surface(13,15,(u,v)=>{
+            const t=Math.min(1,v*15/13),a=u*tau,tip=Math.max(0,v*15-13);
+            const p=bottom.map((x,j)=>x*(1-t)**2+2*t*(1-t)*ctrl[j]+top[j]*t*t);
+            const foot=Math.exp(-t*11.5),fork=Math.exp(-((1-t)**2)*76);
+            const bark=1+.035*Math.cos(a*5+t+key)+.019*Math.sin(8*a+.71*t);
+            const radius=waist*(1.02-.096*t+.166*fork+foot*(base/waist-.78+.176*Math.sin(a*5+key)));
+            const w=radius*bark*(tip>1.5?.045:tip>.5?.79:1);
+            return [10*(p[0]+Math.sin(a)*w),10*(p[1]+waist*tip*.435),10*(p[2]+Math.cos(a)*w),.94+.055*t-.18*foot];
+          },'90816e',10);
+        }
+        for(let i=deciduous?2:0;i<s.limbs.length;i++){
+          const [a,b,r1,r2]=s.limbs[i];
           const col=r1>.012&&key<4?'938573':key<4?'756653':'5c5745';
-          buf.tube(tr(a),tr(b),r1*10,r2*10,col,10,r1>.009?8:4);
+          if(deciduous&&r1>=.0085){
+            const line=new T.Vector3(...b).sub(new T.Vector3(...a)),distance=line.length();
+            line.normalize();
+            const nx=new T.Vector3(1,0,0).cross(line).normalize(),nz=nx.clone().cross(line);
+            const bend=.077*distance*Math.sin(i*.4+2*key);
+            buf.surface(8,5,(u,v)=>{
+              const theta=tau*u,t=v*1.075-.029;
+              const w=(r1+(r2-r1)*v)*(1+.129*Math.cos(v*6.28)+.035*Math.cos(3*theta+v));
+              const off=Math.sin(theta)*w+bend*t*(1-t)*4;
+              const p=new T.Vector3(...a).addScaledVector(line,distance*t).addScaledVector(nx,off).addScaledVector(nz,Math.cos(theta)*w);
+              return [p.x*10,p.y*10,p.z*10];
+            },col,10);
+          }else{
+            const d=buf.length(a,b)||1,dir=b.map((x,j)=>(x-a[j])/d);
+            const start=tr(a.map((x,j)=>x-dir[j]*.47*r1)),end=tr(b.map((x,j)=>x+dir[j]*.76*r2));
+            buf.tube(start,end,r1*10,r2*10,col,10,r1>.009?8:4,false);
+          }
         }
         for(const [a,w,h,i] of s.crowns){
           const [x,y,z]=tr(a);

@@ -99,7 +99,22 @@ function terrain(g) {
   }
   layer(0);
   for(const [x,z] of D.trees){
-    if(x>189&&x<366&&Math.abs(z)<9.5){
+    const bridgeRow=(x>21&&x<57&&Math.abs(z-1.3)<3.32)||(x>122&&x<163&&Math.abs(z-1.76)<3.11);
+    if(bridgeRow){
+      const f=frame(x,z,x<70?-.008:.009);
+      layer(1);
+      f.flat(0,0,.075,1.112,.934,'514438',12);
+      for(const s of [-1,1]){
+        f.box(s*.568,.092,0,.093,.079,1.014,'988f7e',12);
+        f.box(0,.092,s*.463,1.149,.079,.082,'a99d8a',12);
+      }
+      layer(2);
+      for(const s of [-1,1])for(let k=-5;k<=5;k++){
+        const extent=Math.max(0,Math.sqrt(Math.max(0,.125-(k*.092)**2)));
+        const d=.412-extent;
+        if(d>.025)f.box(k*.092,.082,s*(extent+d*.5),.067,.019,d,'57544c',12);
+      }
+    }else if(x>189&&x<366&&Math.abs(z)<9.5){
       layer(1);
       const f=frame(x,z,.006);
       f.flat(0,0,.092,1.295,1.272,'655746',12);
