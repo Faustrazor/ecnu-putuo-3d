@@ -87,18 +87,18 @@ async function createCampus(canvas){
   function light(key){materials.set(key);dirty=true}
   const sunMat=new T.Matrix4();
   function shadowMap(player,range){
-    const span=range<22?73:range<85?146:range<186?296:range<366?496:752;
+    const close=camera.userData.monument;
+    const span=close?2.39:range<22?73:range<85?146:range<186?296:range<366?496:752;
     if(!dirty&&prevSpan===span&&player.distanceToSquared(sunAt)<(span*.25)**2)return;
-    sunAt.copy(player);sunAt.y=0;prevSpan=span;
-    const near=span<135;
-    const dist=span+155;
-    Object.assign(sunView,{top:span,right:span,bottom:-span,left:-span,near:.2,far:dist+span+190});
+    sunAt.copy(player);sunAt.y=close?10.74:0;prevSpan=span;
+    const dist=close?35:span+155;
+    Object.assign(sunView,{top:span,right:span,bottom:-span,left:-span,near:.2,far:dist+span+(close?8:190)});
     sunView.position.copy(sunAt).addScaledVector(U.sunDir.value,dist);
     sunView.lookAt(sunAt);sunView.updateProjectionMatrix();sunView.updateMatrixWorld(true);
     sunMat.multiplyMatrices(sunView.projectionMatrix,sunView.matrixWorldInverse);
     U.depthView.value.copy(sunMat);
     U.shadowMetric.value=(2*span/(sunView.far-sunView.near))**2;
-    U.shadeBias.value=(.036+span/resolution*1.56)/(sunView.far-sunView.near);
+    U.shadeBias.value=(close?.00062+span/resolution*.65:.036+span/resolution*1.56)/(sunView.far-sunView.near);
     scene.overrideMaterial=materials.shadow;
     // The water plane and sky do not cast shadows.
     sky.visible=false;
@@ -175,28 +175,39 @@ async function createCampus(canvas){
     for(const item of water)item.mesh.visible=true;
   }
   const oldPos=new T.Vector3(1e5,0,0),oldDir=new T.Vector3();
-  let prevFov=0,prevT=-10;
+  let prevFov=0,prevT=-10,wasInteracting=false;
   function paint(t){
     const pos=camera.position,{x,y,z}=pos;
     camera.getWorldDirection(ahead);
-    if(!dirty&&oldPos.distanceToSquared(pos)<.0000001&&oldDir.distanceToSquared(ahead)<.0000001&&camera.fov===prevFov&&(!U.reflectionOn.value||t-prevT<.063))return;
+    if(!dirty&&wasInteracting===!!camera.userData.interacting&&oldPos.distanceToSquared(pos)<.0000001&&oldDir.distanceToSquared(ahead)<.0000001&&camera.fov===prevFov&&(!U.reflectionOn.value||t-prevT<.063))return;
+    wasInteracting=!!camera.userData.interacting;
     oldPos.copy(pos);oldDir.copy(ahead);prevFov=camera.fov;prevT=t;
     U.time.value=t;
     U.air.value=1/(1+.00586*Math.max(0,y-9));
-    const near=y>150?1.8:y>66?.63:y>18?.293:.105;
+    const close=camera.userData.monument;
+    const near=close?camera.userData.focusDistance*.4:y>150?1.8:y>66?.63:y>18?.293:.105;
     if(near!==camera.near){camera.near=near;camera.updateProjectionMatrix()}
     focus.copy(pos).addScaledVector(ahead,Math.min(580,Math.max(19,y/(Math.max(.43,-ahead.y)))));focus.y=0;
+    if(close){
+      g.refine();
+      focus.set(-157.8,10.74,-2.64);
+    }
     grove.update(x,y,z,low||quality<.71?32:52);
     for(const c of cells){
+      if(c.l===5||c.l===6){c.mesh.visible=(c.l===6)===!!close;continue}
       const d2=(x-c.a)**2+(z-c.b)**2+y*y;
       const cutoff=c.l===2?(low?55:85):c.l===1?(low?147:198):Infinity;
       c.mesh.visible=d2<(cutoff+c.r)**2;
     }
     jets.visible=false;
     shadowMap(focus,y);
-    updateGlass(pos);
-    jets.visible=y<132&&Math.hypot(x,z+49.7)<162;
-    renderWater(t,pos);
+    if(close){
+      U.facadeOn.value=0;U.reflectionOn.value=0;active=null;
+    }else{
+      updateGlass(pos);
+      jets.visible=y<132&&Math.hypot(x,z+49.7)<162;
+      renderWater(t,pos);
+    }
     finalPass.paint(scene);dirty=false;
   }
   resize();

@@ -102,6 +102,16 @@ const PHOTOS = {
  ],
  "monument": [
   {
+   "id": "monument",
+   "ext": "jpg",
+   "what": "从三馆前广场仰望毛泽东像",
+   "year": "2013",
+   "author": "Jpbowen",
+   "url": "https://commons.wikimedia.org/wiki/File:Statue_of_Mao_Zedong,_East_China_Normal_University.JPG",
+   "lic": "CC BY-SA 4.0",
+   "link": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
    "id": "c5",
    "what": "理科三馆前的毛泽东像",
    "year": "2010",

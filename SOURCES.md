@@ -15,6 +15,18 @@
 
 本项目缺少逐栋测距、全校点云和完整立面测绘资料。校园尺度以米表达，无法保证任一点位、外观和现状完全一致。仅供线上浏览，请勿据此判断通行条件或入校安排。
 
+## 毛泽东像近观
+
+[进入近观](https://faustrazor.github.io/ecnu-putuo-3d/?place=monument&mode=portrait) · [对照校内实拍](https://faustrazor.github.io/ecnu-putuo-3d/?place=monument&mode=compare)
+
+正面比例依据 [Peter Potrowl 于 2010 年拍摄的广场照片](https://commons.wikimedia.org/wiki/File:East_China_Normal_University_-_Putuo_campus_8.jpg)，侧前方轮廓及细节依据 [Jpbowen 于 2013 年拍摄的雕像照片](https://commons.wikimedia.org/wiki/File:Statue_of_Mao_Zedong,_East_China_Normal_University.JPG)。把眼角、眉弓、鼻翼、嘴角、耳廓和下颌投影到两个估计的仰拍机位，调整各部位的相对位置。结合两张照片的局部明暗估计表面起伏，并限制左右和相邻位置的偏差。额头、眼睑、口鼻、下巴上的痣及颈部连在同一曲面上。发束沿头部表面起伏，耳廓另外建模。
+
+另参考[《人民画报》1963 年刊登的毛泽东侧面照片](https://commons.wikimedia.org/wiki/File:1963-11_1963_%E5%BA%86%E7%A5%9D%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%88%90%E7%AB%8B%E5%8D%81%E5%9B%9B%E5%91%A8%E5%B9%B4_%E6%AF%9B%E6%B3%BD%E4%B8%9C%E5%9C%A8%E5%A4%A9%E5%AE%89%E9%97%A8%E5%9F%8E%E6%A5%BC.jpg)、[钱嗣杰 1965 年在武汉东湖宾馆等地的摄影作品](https://www.crt.com.cn/news2007/News/hsjt/2008/98/0898115922GAAKC5HFEBE075I1D256.html)和[共产党员网收录的历史照片](https://www.12371.cn/2021/12/26/ARTI1640485049308845.shtml)，核对发际线、眉眼和鼻唇侧影。人物历史照片仅供造型参考，网站不分发这些照片。
+
+近观时使用同一雕像的高密度网格，视角为模拟长焦镜头。对照页的机位、太阳方向与照片显示范围均为估算。远距离仰拍会遮挡部分面部，明暗还受光线和石材风化影响。未获得原像扫描、面部实测数据或摄影测量标定资料，无法保证各角度与实物完全一致。
+
+`monument.js` 及编译后的 `application.js` 中，`reliefGrid` 是根据上述两张校内照片估计的面部深度修正数据。原照片分别由 Peter Potrowl 按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) 和 Jpbowen 按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。经投影、拟合和量化得到的修正数据按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。网格采样间隔代表建模分辨率，不能用于推断测量精度。
+
 ## 地图数据与许可
 
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。整理后的派生数据库 [survey.js](survey.js) 按 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 公开，可[下载完整数据文件](https://raw.githubusercontent.com/Faustrazor/ecnu-putuo-3d/main/survey.js)。地图摘取范围为东经 121.391° 至 121.411°、北纬 31.219° 至 31.237°。面要素经拼接、裁剪和简化，道路按宽度展开，另有人工补绘的部分。
@@ -38,7 +50,7 @@
 
 ## 校园实拍
 
-下列 19 张历史照片来自 Wikimedia Commons。点击说明文字可查看原始文件、原题名、作者信息与许可。为方便网页加载，照片经缩放和 WebP 压缩，保留各自的原许可。下表以简短的中文说明标识内容。拍摄年代不同，尤其是东大门的石材与校名样式会与模型存在差异。
+下列 20 张历史照片来自 Wikimedia Commons。点击说明文字可查看原始文件、原题名、作者信息与许可。Jpbowen 的雕像照片保留原始 JPEG 文件，对照时只显示局部，可点「查看全图」。其余 19 张照片经缩放和 WebP 压缩，保留各自的原许可。下表以简短的中文说明标识内容。拍摄年代不同，尤其是东大门的石材与校名样式会与模型存在差异。
 
 载入画面用图 [intro.webp](textures/intro.webp) 为 Lt2818 的[丽娃河两岸实拍](https://commons.wikimedia.org/wiki/File:%E9%BA%97%E5%A8%83%E6%B2%B3.jpg)（2020）的缩小压缩版，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。页面根据屏幕尺寸裁切显示并叠加深色渐变。
 
@@ -54,6 +66,7 @@
 | [c4.webp](photos/c4.webp) | [共青场与看台](https://commons.wikimedia.org/wiki/File:East_China_Normal_University_-_Putuo_campus_7.jpg) | 2010 | Peter Potrowl | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | [c16.webp](photos/c16.webp) | [地理馆正面](https://commons.wikimedia.org/wiki/File:%E5%9C%B0%E7%90%86%E9%A6%86_-_Geography_Building_-_2010.12_-_panoramio.jpg) | 2010 | rheins | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | [c3.webp](photos/c3.webp) | [理科三馆前的草坪](https://commons.wikimedia.org/wiki/File:East_China_Normal_University_-_Putuo_campus_6.jpg) | 2010 | Peter Potrowl | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+| [monument.jpg](photos/monument.jpg) | [从三馆前广场仰望毛泽东像](https://commons.wikimedia.org/wiki/File:Statue_of_Mao_Zedong,_East_China_Normal_University.JPG) | 2013 | Jpbowen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [c5.webp](photos/c5.webp) | [理科三馆前的毛泽东像](https://commons.wikimedia.org/wiki/File:East_China_Normal_University_-_Putuo_campus_8.jpg) | 2010 | Peter Potrowl | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | [c15.webp](photos/c15.webp) | [丽虹桥畔](https://commons.wikimedia.org/wiki/File:%E4%B8%BD%E8%99%B9%E6%A1%A5_-_Lihong_Bridge_-_2010.12_-_panoramio.jpg) | 2010 | rheins | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | [r5.webp](photos/r5.webp) | [丽娃河两岸](https://commons.wikimedia.org/wiki/File:%E9%BA%97%E5%A8%83%E6%B2%B3.jpg) | 2020 | Lt2818 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |

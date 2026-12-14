@@ -11,7 +11,7 @@ function optics(renderer,camera,compact){
   const u={
     colorBuffer:{value:target.texture},depthBuffer:{value:target.depthTexture},
     size:{value:new T.Vector2(8,8)},clip:{value:new T.Vector2()},halfFov:{value:1},
-    altitude:{value:1},strength:{value:1}
+    focusDistance:{value:0},strength:{value:1}
   };
   const shader=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,
     vertexShader:`
@@ -22,7 +22,7 @@ function optics(renderer,camera,compact){
       varying vec2 q;
       uniform sampler2D colorBuffer,depthBuffer;
       uniform vec2 size,clip;
-      uniform float halfFov,altitude,strength;
+      uniform float halfFov,focusDistance,strength;
       float linearZ(vec2 u){
         float d=textureLod(depthBuffer,u,0.).x;
         return clip.x*clip.y/(clip.y-d*(clip.y-clip.x));
@@ -42,7 +42,7 @@ function optics(renderer,camera,compact){
         vec3 pt=xyz(q,depth);
         vec3 dx=neighbor(vec2(1./size.x,0.),pt),dy=neighbor(vec2(0.,1./size.y),pt);
         vec3 normal=normalize(cross(dx,dy));
-        float radius=mix(.48,2.31,smoothstep(1.,48.,depth));
+        float radius=focusDistance>0.?.105:mix(.48,2.31,smoothstep(1.,48.,depth));
         float px=clamp(radius*size.y/(2.*halfFov*depth),4.,56.);
         float sum=0.;
         float ang=6.2831853*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005836))));
@@ -63,8 +63,24 @@ function optics(renderer,camera,compact){
       }
       void main(){
         float d=linearZ(q);
-        float occ=occlusion(d)*strength;
+        float occ=strength>0.?occlusion(d)*strength:0.;
         vec3 c=texture2D(colorBuffer,q).rgb;
+        if(strength>0.&&focusDistance>0.&&d>focusDistance+1.6){
+          // A long lens focuses on the statue. Keep the distant buildings and
+          // canopy out of focus without sampling across the stone silhouette.
+          float radius=min(11.,size.y*.012)*(1.-focusDistance/d);
+          vec2 ray=vec2(.84,.535);
+          mat2 spin=mat2(-.73737,.67549,-.67549,-.73737);
+          const int samples=${compact?12:24};
+          float n=1.;
+          for(int i=0;i<samples;i++){
+            ray=spin*ray;
+            vec2 uv=q+ray*sqrt((float(i)+.67)/float(samples))*radius/size;
+            float ok=step(focusDistance+1.6,linearZ(uv));
+            c+=textureLod(colorBuffer,uv,0.).rgb*ok;n+=ok;
+          }
+          c/=n;occ*=.28;
+        }
         c*=1.-occ;
         float v=1.-pow(length((q-.5)*vec2(1.,.88)),2.)*.121;
         float l=dot(c,vec3(.216,.715,.069));
@@ -75,16 +91,29 @@ function optics(renderer,camera,compact){
         gl_FragColor=vec4(c,1.);
       }`
   });
+  // During a gesture the same scene can be drawn in a smaller target.
+  // The high resolution pass is restored on release.
+  const quick=new T.WebGLRenderTarget(8,8);
+  quick.depthTexture=new T.DepthTexture(8,8,T.UnsignedIntType);
+  quick.depthTexture.minFilter=quick.depthTexture.magFilter=T.NearestFilter;
   const plane=new T.Mesh(new T.PlaneGeometry(2,2),shader);
   plane.frustumCulled=false;scene.add(plane);
   return {
-    resize(){renderer.getDrawingBufferSize(u.size.value);target.setSize(u.size.value.x,u.size.value.y)},
+    resize(){
+      renderer.getDrawingBufferSize(u.size.value);
+      target.setSize(u.size.value.x,u.size.value.y);
+      const k=Math.min(.72,Math.sqrt(420000/(target.width*target.height)));
+      quick.setSize(Math.max(2,Math.ceil(target.width*k)),Math.max(2,Math.ceil(target.height*k)));
+    },
     paint(world){
       u.clip.value.set(camera.near,camera.far);
       u.halfFov.value=Math.tan(camera.fov*Math.PI/360);
-      u.altitude.value=camera.position.y;
-      u.strength.value=compact?.8:1;
-      renderer.setRenderTarget(target);renderer.clear();renderer.render(world,camera);
+      u.focusDistance.value=camera.userData.focusDistance||0;
+      u.strength.value=camera.userData.interacting?0:camera.userData.monument?.67:compact?.8:1;
+      const buffer=camera.userData.interacting?quick:target;
+      u.colorBuffer.value=buffer.texture;u.depthBuffer.value=buffer.depthTexture;
+      u.size.value.set(buffer.width,buffer.height);
+      renderer.setRenderTarget(buffer);renderer.clear();renderer.render(world,camera);
       renderer.setRenderTarget(null);renderer.render(scene,screen);
     }
   };

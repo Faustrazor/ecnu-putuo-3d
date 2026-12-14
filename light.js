@@ -32,15 +32,17 @@ function daylight(images,projection,mirror,ao){
     facadeView:{value:new T.Matrix4()},facadePlane:{value:new T.Vector4()},
     facadeMap:{value:null},facadePass:{value:0},facadeOn:{value:0},
     mirrorMap:{value:mirror.texture},mirrorView:{value:new T.Matrix4()},aoMap:{value:ao},
-    shadowMetric:{value:.1},pixel:{value:1/projection.width},sunDir:{value:new T.Vector3()},sunColor:{value:new T.Vector3()},
+    portraitLight:{value:0},shadowMetric:{value:.1},pixel:{value:1/projection.width},sunDir:{value:new T.Vector3()},sunColor:{value:new T.Vector3()},
     skylight:{value:new T.Vector3()},mist:{value:new T.Vector3()},shadeBias:{value:0.0005},
     dusk:{value:0},night:{value:0},time:{value:0},air:{value:1},reflectionOn:{value:0},mirrorPass:{value:0}
   };
   function set(key){
     const warm=key==='sunset',late=key==='night';
-    common.sunDir.value.set(...(warm?[.73,.43,-.61]:late?[.31,.72,.59]:[.584,.805,.765])).normalize();
-    common.sunColor.value.set(...(warm?[.89,.49,.26]:late?[.105,.15,.19]:[.962,.865,.714]));
-    common.skylight.value.set(...(warm?[.308,.319,.404]:late?[.097,.15,.25]:[.348,.43,.54]));
+    const portrait=key==='stone'||key==='compare';
+    common.portraitLight.value=portrait?1:0;
+    common.sunDir.value.set(...(key==='compare'?[.583,.873,.997]:portrait?[.762,.859,.353]:warm?[.73,.43,-.61]:late?[.31,.72,.59]:[.584,.805,.765])).normalize();
+    common.sunColor.value.set(...(portrait?[.862,.822,.786]:warm?[.89,.49,.26]:late?[.105,.15,.19]:[.962,.865,.714]));
+    common.skylight.value.set(...(portrait?[.397,.437,.521]:warm?[.308,.319,.404]:late?[.097,.15,.25]:[.348,.43,.54]));
     common.mist.value.set(...(warm?[.945,.773,.684]:late?[.121,.16,.224]:[.848,.892,.937]));
     common.dusk.value=warm?1:0;common.night.value=late?1:0;
   }
@@ -73,7 +75,7 @@ function daylight(images,projection,mirror,ao){
     uniform sampler2D skyMap,leafMap,writing,darkMap,aoMap;
     uniform highp sampler2DArray surfaces;
     uniform vec3 sunDir,sunColor,skylight,mist;
-    uniform float night,dusk,time,air,pixel,shadeBias,mirrorPass,shadowMetric;
+    uniform float night,dusk,time,air,pixel,shadeBias,mirrorPass,shadowMetric,portraitLight;
     uniform mat4 depthView,facadeView;
     uniform vec4 facadePlane;
     uniform float facadePass,facadeOn;
@@ -107,7 +109,7 @@ function daylight(images,projection,mirror,ao){
       return s+mix(vec3(1,.91,.72),vec3(.36,.48,.65),night)*(.12*pow(solar,16.)+.65*pow(solar,3650.));
     }
     float visibility(vec3 n){
-      vec4 s=depthView*vec4(wp+n*.012,1.);
+      vec4 s=depthView*vec4(wp+n*mix(.012,.0006,portraitLight),1.);
       vec3 p=s.xyz/s.w*.5+.5;
       float bound=max(abs(p.x-.5),abs(p.y-.5));
       if(bound>.5||p.z<0.||p.z>1.)return 1.;
@@ -264,7 +266,16 @@ function daylight(images,projection,mirror,ao){
         float rain=noise(stoneUV*vec2(12.,1.4));
         float patina=noise(stoneUV*vec2(3.5,1.3));
         c*=.831+.075*min(1.73,mineral)+.077*rain+.087*patina;
-        c*=1.-.105*max(0.,-n.y);polish=.033;
+        c*=1.-.083*max(0.,-n.y);polish=.033;
+        if(portraitLight>.5){
+          // Fine mottling in object units, shared by the face, neck and coat.
+          vec2 p=wp.zy+wp.x*vec2(.718,-.412);
+          float grain=noise(p*298.)-.5;
+          float stain=noise(p*43.)-.5;
+          c*=1.013+.061*grain+.039*stain+.025*(noise(p*16.)-.5);
+          vis=mix(vis,1.,.61);
+          polish=.049;
+        }
       }
       if(k==27){
         vec3 s=sampleLayer(6,tex*.245)*255./means[5];

@@ -161,6 +161,22 @@ function masonry(scene, materials) {
   function beam(a,b,y,w,h,col,k=0){
     segment(a,b).box(0,y,0,Math.hypot(b[0]-a[0],b[1]-a[1]),h,w,col,k);
   }
+  // A small surface in the normal campus view can fill the screen through
+  // a long lens. Layer 5 is its walking mesh. Layer 6 is built once on demand.
+  const inspections=[];
+  function inspection(make){
+    const previous=lod;
+    lod=5;make(false);lod=previous;
+    inspections.push(make);
+  }
+  function refine(){
+    if(!inspections.length)return;
+    const previous=lod;
+    lod=6;
+    for(const make of inspections)make(true);
+    inspections.length=0;lod=previous;
+    flush();
+  }
   function flush(){
     let faces=0,vertices=0;
     for(const [name,q] of batches){
@@ -178,5 +194,5 @@ function masonry(scene, materials) {
     batches.clear();cache.clear();
     return {cells,faces,vertices};
   }
-  return {quad,tri,wall,rim,floor,point,tube,surface,frame,segment,beam,layer,flush,shade,rgb,length};
+  return {quad,tri,wall,rim,floor,point,tube,surface,frame,segment,beam,layer,flush,inspection,refine,shade,rgb,length};
 }

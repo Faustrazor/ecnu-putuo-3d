@@ -316,3 +316,77 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:9}
  [data-mode=walk] #hint:has(~ #notice:not([hidden])){opacity:0}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Close inspection of the stone monument. Both views share the campus canvas. */
+#inspect{font-size:15px;height:46px;padding:0 17px;border-radius:25px;background:#79222eea;box-shadow:var(--shadow);color:white}
+#inspect:hover{background:#962332}
+#inspect i,#portrait i{font-size:18px}
+body[data-portrait] main>:not(#scene,.wash,#portrait,#load,.osm){display:none!important}
+body[data-portrait] .wash{background:linear-gradient(#10192150,transparent 16%,transparent 73%,#111a21a6)}
+#portrait,.portraitHeader,#photoPanel{position:absolute}
+#portrait{inset:0;pointer-events:none}
+#portrait button,#portrait a{pointer-events:auto}
+.portraitHeader{left:var(--gap);right:var(--gap);top:max(var(--gap),env(safe-area-inset-top));display:flex;justify-content:space-between}
+.portraitHeader button{border-radius:26px;padding:0 17px;height:45px;font-size:15px}
+.portraitHeader button:first-child{padding-left:12px}
+.portraitHeader button:hover,.portraitMenu button:not([aria-pressed=true]):hover{background:#162228ea}
+.portraitTitle,.replicaCaption,.photoByline{display:grid;position:absolute;gap:9px;bottom:max(42px,env(safe-area-inset-bottom));left:var(--gap);text-shadow:0 2px 5px #0008}
+.portraitTitle strong{font:600 clamp(29px,3vw,42px)/1.25 var(--serif);letter-spacing:.12em}
+.portraitTitle small{font-size:15px;letter-spacing:.04em}
+.portraitMenu{position:absolute;bottom:max(var(--gap),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;gap:14px;justify-items:center}
+.portraitHint{display:flex;align-items:center;gap:8px;text-shadow:0 1px 5px #000;font-size:14px}
+.portraitMenu nav{display:flex;padding:5px;gap:3px;border-radius:15px}
+.portraitMenu button{font-size:15px;padding:0 19px;min-width:82px;height:42px;border-radius:10px}
+.portraitMenu [aria-pressed=true]{background:#fffdf6;color:#371f21;font-weight:600}
+[data-portrait=detail] .portraitHeader button:focus-visible,[data-portrait=compare] .portraitHeader button:focus-visible{outline-color:#fff}
+#photoPanel{right:0;bottom:0;width:50%;height:100%;overflow:hidden;overflow:clip;overflow-anchor:none;background:#28394a;border-left:2px solid #faf7edb3}
+.photoWindow{position:absolute;inset:0;overflow:hidden;overflow:clip;overflow-anchor:none;pointer-events:none}
+#portraitPhoto{position:absolute;top:50%;left:50%;max-width:none;height:auto;transform:translate(-47.76%,-21.57%)}
+#portraitStatus{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;text-align:center}
+#photoPanel:after{content:"";position:absolute;inset:0;background:linear-gradient(#0d1c2326,transparent 19%,transparent 73%,#0d1c23a8)}
+.photoByline{z-index:1}
+.photoByline strong{display:flex;align-items:center;gap:12px}
+#fullPhoto{font-size:13px;border-radius:18px;padding:5px 10px;border:1px solid #ffffff70;background:#0a161e50;gap:5px}
+#fullPhoto:hover{background:#0a161ebe}
+#portrait #fullPhoto i{font-size:12px}
+.replicaCaption strong,.photoByline strong{font-size:19px;letter-spacing:.045em;font-weight:600}
+.replicaCaption span,.photoByline span{font-size:14px}
+.photoByline a{text-underline-offset:4px}
+.photoByline a+a{margin-left:12px}
+[data-portrait=compare] .portraitMenu,[data-portrait=compare] .portraitTitle{display:none}
+[data-portrait=compare] #scene,[data-portrait=compare] .wash{width:50%}
+[data-portrait=compare] #scene{cursor:default}
+@media(max-width:830px){
+  .portraitTitle{top:calc(82px + env(safe-area-inset-top));bottom:auto;left:var(--gap);gap:5px}
+  .portraitTitle strong{font-size:24px}
+  .portraitTitle small{font-size:13px}
+  .portraitMenu{bottom:max(34px,env(safe-area-inset-bottom))}
+  #inspect{height:41px;padding:0 13px;font-size:14px}
+  .portraitHeader button{height:41px;font-size:14px}
+  #story:not([hidden])~#viewActions:has(#inspect:not([hidden])){flex-direction:row;gap:7px;align-items:center}
+}
+@media(max-aspect-ratio:1/1){
+  [data-portrait=compare] #scene,[data-portrait=compare] .wash{width:100%;height:50%}
+  #photoPanel{width:100%;height:50%;border:0;border-top:2px solid #faf7edb3}
+  .replicaCaption{bottom:calc(50% + 14px)}
+  .photoByline{bottom:max(17px,env(safe-area-inset-bottom))}
+  .replicaCaption,.photoByline{gap:3px}
+  .replicaCaption strong,.photoByline strong{font-size:16px}
+  .replicaCaption span,.photoByline span{font-size:13px}
+  [data-portrait=compare] .osm{display:none}
+}
+@media(max-width:830px) and (min-aspect-ratio:1/1){
+  .portraitTitle{display:none}
+}
+@media(max-height:560px){
+  .portraitTitle,.portraitHint{display:none}
+  .portraitMenu{bottom:14px}
+  .portraitMenu button,.portraitHeader button{height:34px;font-size:14px}
+  .replicaCaption,.photoByline{bottom:27px;gap:4px}
+  .replicaCaption strong,.photoByline strong{font-size:16px}
+  .replicaCaption span,.photoByline span{font-size:12px}
+  #inspect{font-size:13px;padding:0 10px;height:36px}
+  #story:not([hidden])~#viewActions:has(#inspect:not([hidden])){display:flex;left:auto;right:var(--gap);top:auto;bottom:78px}
+  #story:not([hidden])~#viewActions:has(#inspect:not([hidden])) #photo{display:none}
+}
+@media(max-width:354px){.portraitMenu button{padding:0 12px;min-width:67px}.portraitHeader button{padding:0 13px}.portraitTitle{top:68px}}

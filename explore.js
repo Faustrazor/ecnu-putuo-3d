@@ -40,7 +40,7 @@ function picture(n) {
   $('photoTitle').textContent='校园实拍 · '+name;
   $('photoStatus').hidden=false;$('photoStatus').textContent='正在载入实拍';
   $('shot').style.opacity=0;
-  $('shot').alt=pic.what;$('shot').src=assetPath('photos/'+pic.id+'.webp');
+  $('shot').alt=pic.what;$('shot').src=assetPath('photos/'+pic.id+'.'+(pic.ext||'webp'));
   $('photoName').textContent=pic.what+' · '+(pic.year?pic.year+' 年':'年份未注明');
   $('photoCount').textContent=String(photoIndex+1).padStart(2,'0')+' / '+shots.length;
   $('author').textContent='摄影 '+pic.author;
@@ -77,6 +77,10 @@ function chosen(id){
   for(const [key,b] of cards)b.setAttribute('aria-current',String(key===id));
   for(const [key,b] of markers)b.classList.toggle('active',key===id);
   const btn=cards.get(id);
+  if(id==='monument'){
+    $('photo').querySelector('span').textContent='校园实拍';
+    $('photo').setAttribute('aria-label','查看毛泽东像实拍全图');
+  }
   if(btn&&$('dock').scrollWidth>$('dock').clientWidth+1){
     $('dock').scrollTo({left:btn.offsetLeft-($('dock').clientWidth-btn.offsetWidth)/2,behavior:reduceMotion?'auto':'smooth'});
   }
@@ -142,6 +146,106 @@ function start(world) {
   let orbit={},feet={x:0,z:0,angle:0,pitch:.07},camDir=new V(),walkDist=0;
   const keys=new Set(),touch=new Map(),joy={x:0,y:0},target=new V();
   const shortest=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
+  // The sculpture is fixed. A long lens keeps facial proportions stable when
+  // inspecting the relief. The optional comparison repeats the 2013 viewpoint.
+  const angleButtons=Array.from(document.querySelectorAll('[data-angle]'));
+  const pose={yaw:0,pitch:-11,scale:1},photo=$('portraitPhoto');
+  const comparison={yaw:-22.1,pitch:-28.45,scale:1};
+  const angles=[[0,-13],[30,-10],[comparison.yaw,comparison.pitch]];
+  const sceneLabel=canvas.getAttribute('aria-label');
+  let inspecting=false,comparing=false,previousURL='';
+  const caption=document.querySelector('.replicaCaption');
+  function markAngle(i){
+    angleButtons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+  }
+  function lookFrom(i){
+    [pose.yaw,pose.pitch]=angles[i];pose.scale=1;markAngle(i);
+    document.querySelector('.portraitHint').hidden=false;
+  }
+  angleButtons.forEach((b,i)=>b.onclick=()=>lookFrom(i));
+  photo.onload=()=>{$('portraitStatus').hidden=true};
+  photo.onerror=()=>{$('portraitStatus').textContent='原照未能载入，可通过下方链接查看';photo.hidden=true};
+  function present(){
+    camera.userData.monument=inspecting;
+    camera.userData.interacting=false;
+    camera.userData.focusDistance=inspecting?(comparing?18:4.8):0;
+    $('portrait').hidden=!inspecting;
+    $('photoPanel').hidden=caption.hidden=!comparing;
+    $('comparePortrait').querySelector('span').textContent=comparing?'返回近观':'实拍对照';
+    press('comparePortrait',comparing);
+    if(inspecting){
+      document.body.dataset.portrait=comparing?'compare':'detail';
+      if(comparing&&(!photo.getAttribute('src')||photo.hidden)){
+        photo.hidden=false;$('portraitStatus').hidden=false;
+        $('portraitStatus').textContent='正在载入校内实拍';
+        photo.src=assetPath('photos/monument.jpg');
+      }
+      canvas.setAttribute('aria-label',comparing?'根据校内实拍仰角观看雕像的三维复原':'毛泽东像近观，拖动或按方向键调整角度，按 Esc 返回');
+      address('monument',comparing?'compare':'portrait');
+      world.light(comparing?'compare':'stone');
+    }else{
+      delete document.body.dataset.portrait;
+      chosen(selected);
+      canvas.setAttribute('aria-label',sceneLabel);
+      if(/^https?:$/.test(location.protocol)&&previousURL)history.replaceState(null,'',previousURL);
+      else if(!previousURL)address('monument');
+      world.light(phase);
+    }
+    touch.clear();keys.clear();resetJoy();
+    world.resize(inspecting?1:quality);
+    prevDraw=-1000;
+  }
+  function openPortrait(direct=false,compare=false){
+    previousURL=direct?'':location.href;
+    hideTimes();routeMenu(false);$('notice').hidden=true;
+    inspecting=true;comparing=compare;lookFrom(0);present();
+    canvas.focus({preventScroll:true});
+  }
+  function backToCampus(){
+    inspecting=false;comparing=false;present();
+    $('inspect').focus({preventScroll:true});
+  }
+  function compare(){
+    comparing=!comparing;present();
+  }
+  $('inspect').onclick=()=>openPortrait();
+  $('fullPhoto').onclick=()=>{
+    picture(shots.findIndex(p=>p.id==='monument'));
+    $('gallery').showModal();
+  };
+  $('exitPortrait').onclick=backToCampus;
+  $('comparePortrait').onclick=compare;
+  function adjust(dx,dy){
+    if(comparing)return;
+    pose.yaw=clamp(pose.yaw+dx,-23,95);
+    pose.pitch=clamp(pose.pitch+dy,-33,11);
+    markAngle(-1);document.querySelector('.portraitHint').hidden=true;
+  }
+  function placeCamera(){
+    camera.userData.interacting=!comparing&&(keys.size>0||touch.size>0);
+    const p=comparing?comparison:pose;
+    const bearing=Math.PI/2-.032;
+    const az=bearing+p.yaw*DEG,el=p.pitch*DEG;
+    const d=camera.userData.focusDistance,r=d*Math.cos(el);
+    const height=comparing?10.763:10.722;
+    const depth=comparing?0:.094;
+    const x=-157.8+.007*Math.cos(bearing)+depth*Math.sin(bearing);
+    const z=-2.64-.007*Math.sin(bearing)+depth*Math.cos(bearing);
+    camera.position.set(x+r*Math.sin(az),height+d*Math.sin(el),z+r*Math.cos(az));
+    camera.lookAt(x,height,z);
+    const aspect=camera.aspect;
+    const span=comparing?Math.max(1.31,1.055/aspect):Math.max(1.347,1.06/aspect)*p.scale;
+    const fov=2*Math.atan(.5*span/d)/DEG;
+    if(camera.fov!==fov){
+      camera.fov=fov;camera.updateProjectionMatrix();
+    }
+    if(comparing){
+      // Native image width / projected pixels per metre at the reference plane.
+      const width=(3216*canvas.clientHeight/(251.7*span)).toFixed(1)+'px';
+      if(photo.style.width!==width)photo.style.width=width;
+    }
+    camera.updateMatrixWorld();
+  }
   function view(p){
     let [x,z,y,d,az,el]=p.view;
     const aspect=canvas.clientWidth/canvas.clientHeight;
@@ -315,7 +419,7 @@ function start(world) {
   $('pause').onclick=()=>{paused=!paused;playPause()};$('end').onclick=()=>stopAuto();
   $('reset').onclick=()=>{if(mode==='walk')land(find(selected)||find('gate'));else jump('home')};
   $('brand').onclick=()=>jump('home');
-  jumpPhoto=id=>land(find(id));
+  jumpPhoto=id=>{if(inspecting)backToCampus();land(find(id))};
   $('minus').onclick=()=>zoom(1.24);$('plus').onclick=()=>zoom(.8);
   $('pin').onclick=()=>{showLabels=!showLabels;press('pin',showLabels);label('pin',showLabels?'隐藏地标':'显示地标')};
   $('compass').onclick=()=>{free();if(mode==='fly')flyTo({...orbit,angle:-EC.angle*DEG});else{feet.entrance=false;feet.angle=-EC.angle*DEG}};
@@ -349,6 +453,15 @@ function start(world) {
     const p=touch.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(!dx&&!dy)return;
     if(Math.hypot(e.clientX-p.original[0],e.clientY-p.original[1])<3&&!p.moved)return;
+    if(inspecting){
+      p.moved=true;
+      if(touch.size===2){
+        const q=[...touch.values()].find(a=>a!==p);
+        const d1=Math.hypot(q.x-p.x,q.y-p.y),d2=Math.hypot(q.x-e.clientX,q.y-e.clientY);
+        if(d1>8&&d2>8&&!comparing)pose.scale=clamp(pose.scale*d1/d2,.82,1.46);
+      }else adjust(-dx*.285,dy*.19);
+      p.x=e.clientX;p.y=e.clientY;return;
+    }
     free();p.moved=true;
     const k=orbit.d/canvas.clientHeight*.81;
     if(touch.size===2&&mode==='fly'){
@@ -366,7 +479,7 @@ function start(world) {
   });
   function up(e){
     const p=touch.get(e.pointerId);touch.delete(e.pointerId);
-    if(e.type==='pointerup'&&p&&!p.moved&&!p.multi&&!p.side&&mode==='fly'&&!auto){
+    if(!inspecting&&e.type==='pointerup'&&p&&!p.moved&&!p.multi&&!p.side&&mode==='fly'&&!auto){
       const now=performance.now(),x=e.clientX,y=e.clientY;
       if(lastTap&&now-lastTap.t<376&&Math.hypot(lastTap.x-x,lastTap.y-y)<26){
         const hit=screenToGround(x,y);lastTap=null;
@@ -378,6 +491,10 @@ function start(world) {
   for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,up);
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
+    if(inspecting){
+      if(!comparing)pose.scale=clamp(pose.scale*Math.exp(clamp(e.deltaY*.0012,-.21,.21)),.82,1.46);
+      return;
+    }
     if(mode==='fly')zoom(Math.exp(clamp(e.deltaY*(e.deltaMode===1?.032:.0013),-.37,.37)));
     else{free();shiftView(0,clamp(e.deltaY*.018,-4,4))}
   },{passive:false});
@@ -397,6 +514,12 @@ function start(world) {
   const supported=['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'];
   addEventListener('keydown',e=>{
     if(dialogOpen()||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(inspecting){
+      if(e.code==='Escape'&&!e.repeat)comparing?compare():backToCampus();
+      if(supported.includes(e.code)){e.preventDefault();keys.add(e.code)}
+      if(e.code==='Home')lookFrom(0);
+      return;
+    }
     if(e.code==='Escape'){
       if(!$('routes').hidden)routeMenu(false);
       else if(!$('times').hidden)hideTimes();
@@ -417,6 +540,7 @@ function start(world) {
     const dx=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+joy.x,dz=down('KeyS','ArrowDown')-down('KeyW','ArrowUp')+joy.y;
     if(!dx&&!dz)return;
     const speed=dt/Math.max(1,Math.hypot(dx,dz));
+    if(inspecting){adjust(dx*speed*40,dz*speed*27);return}
     if(mode==='walk'){
       const v=(down('ShiftLeft','ShiftRight')?7.1:1.65)*speed;
       shiftView(dx*v,dz*v);
@@ -487,7 +611,7 @@ function start(world) {
   }
   let last=0,total=0,prevDraw=-1000,slow=0,quality=1,fail=false,hidden=false;
   function size(){
-    world.resize(quality);
+    world.resize(inspecting?1:quality);
     if(!touched&&!auto&&!moving&&mode==='fly'&&selected)orbit=view(find(selected));
     hints();prevDraw=-1000
   }
@@ -498,7 +622,10 @@ function start(world) {
   orbit=view(find('gate'));
   const link=new URLSearchParams(location.search);
   const area=find(link.get('place'))||find('gate');
-  if(link.get('mode')==='avenue')walkTour();
+  if(['portrait','compare'].includes(link.get('mode'))){
+    land(find('monument'),undefined,undefined,true);
+    openPortrait(true,link.get('mode')==='compare');
+  }else if(link.get('mode')==='avenue')walkTour();
   else if(link.get('mode')==='fly'||area.id==='home')jump(area.id,false,true);
   else land(area,undefined,undefined,true);
   function draw(now){
@@ -507,7 +634,7 @@ function start(world) {
     if(now-prevDraw<1000/desired-1.4){requestAnimationFrame(draw);return}
     prevDraw=now;
     const frame=last?now-last:16;last=now;const dt=held?0:Math.min(.14,frame/1000);
-    if(!held&&frame>73&&frame<3000&&quality>.68){
+    if(!inspecting&&!held&&frame>73&&frame<3000&&quality>.68){
       if(++slow>8){quality*=.81;size();slow=0}
     }else if(frame<52)slow=Math.max(0,slow-1);
     if(trail&&!paused){
@@ -518,7 +645,7 @@ function start(world) {
     }
     if(!reduceMotion)total+=dt;
     if(!held)input(dt);
-    if(mode==='walk'&&touched){
+    if(!inspecting&&mode==='walk'&&touched){
       let near=null,best=Infinity;
       for(const p of places.slice(1)){
         const d=Math.min(Math.hypot(p.xyz[0]-feet.x,p.xyz[2]-feet.z),Math.hypot(p.foot[0]-feet.x,p.foot[1]-feet.z)+12);
@@ -527,7 +654,10 @@ function start(world) {
       const id=best<72?near.id:'';
       if(selected!==id){selected=id;chosen(id)}
     }
-    position(dt);layout();world.paint(total);
+    $('inspect').hidden=auto||!(selected==='monument'||selected==='science');
+    if(inspecting)placeCamera();
+    else{position(dt);layout()}
+    world.paint(total);
     if(!loadDone){loadDone=true;ready()}
     requestAnimationFrame(draw);
   }

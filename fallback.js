@@ -60,6 +60,12 @@ function offlineMap(reason='gpu'){
   scene.onpointermove=e=>{if(!drag)return;const k=scaleOf(innerWidth,innerHeight)*zoom;place(cx+(drag.clientX-e.clientX)/k,cz+(drag.clientY-e.clientY)/k);drag=e};
   scene.onlostpointercapture=()=>drag=null;window.addEventListener('resize',paint);
   document.querySelector('.brand small').textContent='普陀校区 · 平面导览';
-  show(find(new URLSearchParams(location.search).get('place'))?.id||'home');
-  ready();if(reason!=='map')toast(why+'，已切换至平面地图');
+  const page=new URLSearchParams(location.search);
+  const portrait=['portrait','compare'].includes(page.get('mode'));
+  show(portrait?'monument':find(page.get('place'))?.id||'home');
+  ready();
+  if(portrait){
+    $('photo').click();
+    $('photoTitle').textContent=why+'，当前展示校内实拍';
+  }else if(reason!=='map')toast(why+'，已切换至平面地图');
 }
