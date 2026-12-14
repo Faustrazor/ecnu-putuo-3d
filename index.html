@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="theme-color" content="#e8f3ee">
+<title>漫游华东师大 · 普陀校区</title>
+<meta name="description" content="从中山北路的校门走向丽娃河。俯瞰、漫步或跟随导览，在 3D 校园里看华东师大普陀校区的十处风景。非官方创作。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b8393c'/%3E%3Cpath d='M7 31V9h5v22M28 31V9h5v22M12 20Q20 12 28 20v-8H12Z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="fly" data-light="day">
+<main aria-label="华东师范大学普陀校区三维校园">
+  <canvas id="scene" aria-label="3D 校园。拖动旋转，滚轮缩放，双击地面漫步。" tabindex="0"></canvas>
+  <div class="wash"></div>
+  <div id="labels" role="group" aria-label="场景地标"></div>
+  <header>
+    <button class="brand panel" id="brand" title="回到校园全景">
+      <svg class="seal" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+        <circle cx="28" cy="28" r="26" stroke="currentColor" stroke-width="1.65"/>
+        <circle cx="28" cy="28" r="22.6" stroke="currentColor" stroke-width=".85"/>
+        <path d="M13 37h30M16 34V17h6v17zm18 0V17h6v17zM22 19h12v6c-4-4-8-4-12 0z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M19 17v17m18-17v17M13 32l-2-3V19m-2 6 2 2 2-2m-2-2 2-2m30 11 2-3V19m2 6-2 2-2-2m2-2-2-2M24 13h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        <text x="28" y="44.4" fill="currentColor" font-size="7" font-family="Georgia,serif" font-weight="bold" text-anchor="middle">1951</text>
+      </svg>
+      <span><strong>华东师范大学</strong><small>普陀校区 <i></i> 3D 校园漫游</small></span>
+    </button>
+    <nav class="modes panel" aria-label="漫游方式">
+      <button id="fly" aria-pressed="true"><i data-icon="layers"></i>俯瞰</button>
+      <button id="walk" aria-pressed="false"><i data-icon="walk"></i>漫步</button>
+      <button id="tour" aria-pressed="false"><i data-icon="route"></i>导览</button>
+    </nav>
+    <div class="utilities">
+      <div class="tools panel">
+        <button id="clock" title="切换光照" aria-expanded="false" aria-controls="times"><i data-icon="sun"></i><span>日间</span><i data-icon="down"></i></button>
+        <em></em>
+        <button id="sound" aria-label="开启环境音" title="开启环境音" aria-pressed="false"><i data-icon="mute"></i></button>
+        <button id="full" aria-label="全屏" title="全屏"><i data-icon="expand"></i></button>
+      </div>
+      <button id="help" class="panel round" title="操作说明" aria-label="操作说明"><i data-icon="help"></i></button>
+      <div id="times" class="panel pop" hidden>
+        <button data-time="day" aria-pressed="true"><i data-icon="sun"></i>日间</button>
+        <button data-time="sunset" aria-pressed="false"><i data-icon="sunset"></i>黄昏</button>
+        <button data-time="night" aria-pressed="false"><i data-icon="moon"></i>夜晚</button>
+      </div>
+    </div>
+  </header>
+  <div id="tools" role="group" aria-label="视角控制">
+    <button id="compass" aria-label="朝向正北" title="朝向正北" class="panel round">
+      <span id="needle"><b>N</b><svg viewBox="0 0 22 33" aria-hidden="true"><path fill="#c13b3d" d="m11 0 9 19-9-4-9 4z"/><path fill="#879797" d="m11 33 9-14-9-4-9 4z"/><path fill="#1b2736" opacity=".21" d="M11 0v33l9-14z"/></svg></span>
+    </button>
+    <div class="panel stack">
+      <button title="拉近" id="plus" aria-label="拉近"><i data-icon="plus"></i></button>
+      <button title="拉远" id="minus" aria-label="拉远"><i data-icon="minus"></i></button>
+    </div>
+    <div class="panel stack">
+      <button title="重置视角" id="reset" aria-label="重置视角"><i data-icon="focus"></i></button>
+      <button title="隐藏地标" id="pin" aria-pressed="true" aria-label="隐藏地标"><i data-icon="pin"></i></button>
+    </div>
+  </div>
+  <div id="tourbar" class="panel" hidden>
+    <span id="progress"></span><span id="stopName"></span>
+    <button id="prev" title="上一站" aria-label="上一站"><i data-icon="prev"></i></button>
+    <button id="pause" title="暂停导览" aria-label="暂停导览"><i data-icon="pause"></i></button>
+    <button id="next" title="下一站" aria-label="下一站"><i data-icon="next"></i></button>
+    <button id="end" title="退出导览" aria-label="退出导览"><i data-icon="close"></i></button>
+    <div id="line"></div>
+  </div>
+  <section id="story" class="panel" aria-live="polite" hidden>
+    <button class="x" id="hideStory" aria-label="收起介绍" title="收起介绍"><i data-icon="close"></i></button>
+    <small id="storySub"></small><h1 id="place"></h1><p id="desc"></p>
+    <div class="actions"><button id="enter" class="main"><i data-icon="walk"></i>在此漫步</button><a id="source" target="_blank" rel="noopener noreferrer">延伸阅读</a></div>
+  </section>
+  <button id="map" class="panel" title="展开校园地图" aria-label="展开校园地图">
+    <canvas id="mini" width="396" height="308"></canvas><span><i data-icon="map"></i>校园地图</span><i data-icon="openMap"></i>
+  </button>
+  <div class="joystick" id="joy" aria-label="拖动摇杆移动"><div></div></div>
+  <div id="hint"></div>
+  <div id="notice" hidden role="status"></div>
+  <nav id="dock" class="panel" aria-label="快速前往"></nav>
+  <div id="load" aria-live="polite"><div class="spinner"></div><strong>漫游华东师大</strong><span>正在载入普陀校区</span></div>
+  <noscript>请启用 JavaScript 以浏览 3D 校园。</noscript>
+</main>
+<dialog id="info" aria-label="操作说明">
+  <button class="x close" aria-label="关闭"><i data-icon="close"></i></button>
+  <h2>怎样逛校园</h2>
+  <div class="guide"><i data-icon="layers"></i><div><h3>俯瞰校园</h3><p>拖动旋转，滚轮或双指捏合缩放。右键拖动、双指拖动或方向键平移。双击地面可落地漫步。</p></div></div>
+  <div class="guide"><i data-icon="walk"></i><div><h3>自由漫步</h3><p>按 W A S D 或方向键行走，按住 Shift 加速。拖动环顾四周，手机上用左下角摇杆移动。按 Esc 返回俯瞰。</p></div></div>
+  <div class="guide"><i data-icon="route"></i><div><h3>跟随导览</h3><p>从东大门出发，依次游览十处地标。点地图或底部的地标插画，随时切换目的地。</p></div></div>
+  <p class="note">本作品为非官方校园漫游，参考<a href="https://geo.ecnu.edu.cn/2c/a6/c43032a601254/page.htm" target="_blank" rel="noopener noreferrer">学校公布的普陀校区地图</a>绘制。方位与比例经过简化，建筑外观、植物与光照为艺术化表现，仅供游览，不用于实地导航。</p>
+  <button class="main close done">继续探索</button>
+</dialog>
+<dialog id="atlas" aria-label="校园地图">
+  <button class="x close" aria-label="关闭"><i data-icon="close"></i></button>
+  <h2>校园地图</h2><p id="atlasTip">选择地标或点按地图前往</p>
+  <div id="atlasView"><canvas id="plan" width="1000" height="1050"></canvas></div>
+</dialog>
+<script src="three.min.js"></script>
+<script src="campus.js"></script>
+<script src="buildings.js"></script>
+<script src="water.js"></script>
+<script src="gardens.js"></script>
+<script src="scene.js"></script>
+<script src="icons.js"></script>
+<script src="maps.js"></script>
+<script src="fallback.js"></script>
+<script src="explore.js"></script>
+</body>
+</html>
