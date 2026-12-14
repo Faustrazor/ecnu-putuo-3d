@@ -1,49 +1,41 @@
 'use strict';
 function campusMap(world,go,closeMap){
-  const {outline,places,roads,river,canal,bridges}=EC;
+  const {outline,places,roads,bridges}=EC;
   const $=id=>document.getElementById(id);
   const mini=$('mini'),plan=$('plan'),view=$('atlasView'),base=document.createElement('canvas');
-  const size=1450;
+  const size=2400;
   base.width=base.height=size;
   const g=base.getContext('2d');
-  const W=940,px=size/W,origin=[0,0];
+  const W=1460,px=size/W;
   g.scale(px,px);g.translate(W/2,W/2);
-  g.fillStyle='#e4e6d7';g.fillRect(-W/2,-W/2,W,W);
+  g.fillStyle='#ebebe2';g.fillRect(-W/2,-W/2,W,W);
   const stroke=(a,w,c)=>{
     g.lineJoin=g.lineCap='round';g.lineWidth=w;g.strokeStyle=c;g.beginPath();a.forEach(([x,z])=>g.lineTo(x,z));g.stroke();
   };
-  for(let i=-500;i<500;i+=49){
-    stroke([[i,-500],[i+33,500]],4,'#faf8ed');stroke([[-500,i],[500,i-33]],4,'#fbf9ee')
+  const poly=(p,c)=>{g.beginPath();for(let q of p)g.lineTo(...q);g.closePath();g.fillStyle=c;g.fill()};
+  for(const [w,p]of SURVEY.outer)stroke(p,w,'#f8f5ec');
+  for(const [,p]of SURVEY.context)poly(p,'#d2d1c3');
+  poly(outline,'#d4dfc8');stroke(outline,1.8,'#9ca78f');
+  for(const [p]of SURVEY.layers.grass)poly(p,'#b6cda4');
+  for(const [p,...holes]of SURVEY.layers.banks){
+    poly(p,'#89b6c7');for(const q of holes)poly(q,'#adc397');
   }
-  stroke([...outline,outline[0]],2,'#b9c6a2');
-  g.fillStyle='#bad899';g.fill();
-  for(const [w,a] of roads)stroke(a,w+3,'#fff7df');
-  function colorRect(x,z,w,d,c,r=0,a=0){
-    g.save();g.translate(x,z);g.rotate(-a);g.fillStyle=c;g.beginPath();g.roundRect(-w/2,-d/2,w,d,r);g.fill();g.restore()
+  for(const [w,p,foot]of roads)stroke(p,w+1,foot?'#f4ecdb':'#fffef7');
+  for(const [id,k,[x,z,w,d,a]]of SURVEY.pitches){
+    if(k!=='soccer')continue;
+    g.save();g.translate(x,z);g.rotate(a*Math.PI/180);
+    g.fillStyle='#cb9481';g.beginPath();g.roundRect(-88.4,-44.1,176.8,88.2,44);g.fill();
+    g.fillStyle='#9dbc84';g.beginPath();g.roundRect(-79,-36.4,158,72.8,36);g.fill();
+    g.strokeStyle='#f7f6f1';g.lineWidth=1.6;g.strokeRect(-w/2,-d/2,w,d);g.restore();
   }
-  for(const l of [canal,river]){
-    for(let i=1;i<l.length;i++){
-      const p=l[i-1],q=l[i];
-      for(let j=0;j<=40;j++){
-        const t=j/40;g.fillStyle='#6bc4cf';g.beginPath();g.arc(p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]),p[2]+t*(q[2]-p[2]),0,Math.PI*2);g.fill();
-      }
-    }
+  for(const [,p]of SURVEY.footprints){poly(p,'#c5b9aa');stroke(p,1.1,'#a39687')}
+  for(const [,p,h,b,,k,hh,color]of SURVEY.buildings)if(h>2)poly(p,k?'#ac9889':color==='cdaa9d'?'#bf9381':'#b9aea3');
+  for(const [x,z,h]of [...SURVEY.trees,...SURVEY.infill]){
+    g.fillStyle='#74996087';g.beginPath();g.arc(x,z,.27*h,0,Math.PI*2);g.fill();
   }
-  colorRect(-25,-254,15,34,'#9abd6c',9);
-  for(const [x,z,w,d] of bridges)colorRect(x,z,w,d,'#fffaed');
-  for(const [x,z,w,d] of [[-85,-154,79,146],[-260,260,62,112]]){
-    colorRect(x,z,w,d,'#d99475',48);colorRect(x,z,w-15,d-15,'#8fbe77',48);
-    g.strokeStyle='#fff';g.strokeRect(x-w*.28,z-d*.28,w*.56,d*.56)
-  }
-  colorRect(126,-192,30,46,'#67bace',2);colorRect(229,-36,60,47,'#8dc16a',3);
-  for(const {x,z,w,d,ang} of world.footprints){
-    colorRect(x+1,z+2,w+1,d+1,'#899778',1,ang);colorRect(x,z,w,d,'#f9f2de',1,ang);
-    colorRect(x,z,w*.86,d*.72,'#dcaf89',.6,ang);
-  }
-
-  const frame=[-367,-382,756,794];
+  const frame=[-554,-578,1072,1125.6];
   const atlasButtons={};
-  const callout={gate:[.878,.495],qunxian:[.836,.267],siqun:[.735,.388],river:[.402,.442],library:[.575,.287],field:[.298,.302],science:[.192,.52],island:[.452,.123],office:[.437,.607],chishui:[.669,.582]};
+  const callout={gate:[.88,.493],qunxian:[.831,.279],siqun:[.717,.383],river:[.389,.442],library:[.55,.309],field:[.246,.305],science:[.168,.491],monument:[.235,.628],island:[.454,.142],office:[.475,.603],chishui:[.687,.58]};
 
   for(const p of places.slice(1)){
     const b=document.createElement('button');
@@ -62,6 +54,12 @@ function campusMap(world,go,closeMap){
     const c=out.getContext('2d'),[u,v]=mapPos(F[0],F[1]),k=out.width/F[2];
     c.fillStyle='#e6e8da';c.fillRect(0,0,out.width,out.height);
     c.drawImage(base,u,v,F[2]*px,F[3]*px,0,0,out.width,out.height);
+    if(document.body.dataset.trail==='true'){
+      c.beginPath();c.lineJoin=c.lineCap='round';
+      for(const p of EC.avenuePath.points)c.lineTo((p[0]-F[0])*k,(p[1]-F[1])*k);
+      c.lineWidth=8;c.strokeStyle='#fffaf0dc';c.stroke();
+      c.lineWidth=4.6;c.strokeStyle='#ad3940';c.stroke();
+    }
     const sx=(x-F[0])*k,sy=(z-F[1])*k;
     if(!inAtlas)for(const p of places.slice(1)){
       const a=(p.xyz[0]-F[0])*k,b=(p.xyz[2]-F[1])*k;
@@ -83,13 +81,17 @@ function campusMap(world,go,closeMap){
     c.beginPath();c.moveTo(0,0);c.arc(0,0,r*4,-2.19,-.95);c.closePath();c.fillStyle=grad;c.fill();
     c.lineJoin='round';c.strokeStyle='#fff';c.lineWidth=4;c.fillStyle='#ba2734';c.beginPath();
     c.moveTo(0,-r*1.17);c.lineTo(r*.81,r*.76);c.lineTo(0,r*.47);c.lineTo(-r*.81,r*.76);c.closePath();c.stroke();c.fill();c.restore();
-    if(inAtlas){c.save();c.translate(86,74);c.rotate(Math.PI/12);c.fillStyle='#415d54';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText('N',0,0);c.beginPath();c.moveTo(0,7);c.lineTo(14,47);c.lineTo(0,38);c.lineTo(-14,47);c.fill();c.restore()}
+    const len=100*k;
+    c.save();c.lineWidth=inAtlas?4:3;c.fillStyle=c.strokeStyle='#35463f';
+    c.translate(inAtlas?52:17,out.height-(inAtlas?46:16));c.beginPath();c.moveTo(0,-8);c.lineTo(0,0);c.lineTo(len,0);c.lineTo(len,-8);c.stroke();
+    c.font='bold '+(inAtlas?22:17)+'px sans-serif';c.fillText('100 m',1,-12);c.restore();
+    if(inAtlas){c.save();c.translate(86,74);c.rotate(EC.angle*Math.PI/180);c.fillStyle='#415d54';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText('N',0,0);c.beginPath();c.moveTo(0,7);c.lineTo(14,47);c.lineTo(0,38);c.lineTo(-14,47);c.fill();c.restore()}
   }
   function update(x,z,yaw,selected){
-    const key=[Math.round(x),Math.round(z),Math.round(yaw*70),selected,$('atlas').open].join('|');
+    const key=[Math.round(x),Math.round(z),Math.round(yaw*70),selected,document.body.dataset.trail,$('atlas').open].join('|');
     if(last===key)return;last=key;
-    const f=document.body.dataset.mode==='walk'?253:600;
-    const w=EC.clamp(x*.58,-450+f/2,450-f/2),h=EC.clamp(z*.78,-450+f*.39,450-f*.39);
+    const f=document.body.dataset.mode==='walk'?278:705;
+    const w=EC.clamp(x*.85,-720+f/2,720-f/2),h=EC.clamp(z*.89,-720+f*.39,720-f*.39);
     const cx=f<300?x:w,cz=f<300?z:h;
     draw(mini,[cx-f/2,cz-f*.39,f,f*.78],x,z,yaw);
     if($('atlas').open){

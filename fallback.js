@@ -2,12 +2,7 @@
 // Only used on devices where a WebGL 2 context cannot be obtained.
 function offlineMap(){
   const scene=$('scene'),g=scene.getContext('2d');
-  const r=[[57,-111,52,34],[166,-52,37,23],[229,-89,62,17],[290,0,7,21],[66,-46,35,12],[43,-32,14,29],[89,-32,14,29],
-    [-174,0,17,72],[-175,-37,17,51],[-175,37,17,51],[-70,-34,68,22],[-71,31,65,19],[-105,94,63,19],[240,41,67,43],[147,54,65,18],
-    [39,-163,48,16],[40,-198,41,26],[26,-249,32,27],[223,-127,48,17],[36,36,24,22],[80,29,30,14],[80,52,30,14],
-    [82,90,41,22],[149,90,75,13],[231,94,47,15],[-172,-94,58,25],[-173,-125,59,15],[-163,-201,27,13],[-165,-238,34,13]];
-  const footprints=r.map(([x,z,w,d])=>({x,z,w,d,ang:0}));
-  const chart=campusMap({footprints},(id,x,z)=>id?show(id):place(x,z),closeMap);
+  const chart=campusMap({},(id,x,z)=>id?show(id):place(x,z),closeMap);
   let cx=33,cz=-57,zoom=1,chosenId='home',drag=null,labels=true;
   for(const id of ['enter','compass','clock','tourbar','hint'])$(id).hidden=true;
   document.querySelector('.modes').hidden=true;
@@ -18,7 +13,7 @@ function offlineMap(){
   $('info').querySelector('.note').insertAdjacentHTML('beforebegin','<p>当前浏览器未提供 WebGL 2，正在使用可交互的平面地图。拖动平移，点按地标阅读介绍。如需 3D 漫步，请在支持 WebGL 2 的浏览器中开启硬件加速后重新打开。</p>');
   function paint(){
     const W=scene.width=innerWidth,H=scene.height=innerHeight,scale=Math.max(W/768,H/620)*zoom;
-    g.fillStyle='#edeadd';g.fillRect(0,0,W,H);g.drawImage(chart.base,W/2-(470+cx)*scale,H/2-(470+cz)*scale,940*scale,940*scale);
+    g.fillStyle='#edeadd';g.fillRect(0,0,W,H);g.drawImage(chart.base,W/2-(730+cx)*scale,H/2-(730+cz)*scale,1460*scale,1460*scale);
     const covered=[];
     for(let p of places.slice(1).sort((a,b)=>Number(b.id===chosenId)-Number(a.id===chosenId))){
       const b=markers.get(p.id),u=(p.xyz[0]-cx)*scale+W/2,v=(p.xyz[2]-cz)*scale+H/2;
@@ -27,7 +22,7 @@ function offlineMap(){
     }
     chart(cx,cz,0,chosenId);
   }
-  function place(x,z){cx=clamp(x,-313,297);cz=clamp(z,-370,368);paint()}
+  function place(x,z){cx=clamp(x,-464,403);cz=clamp(z,-536,516);paint()}
   function show(id){
     const p=find(id);chosenId=id;chosen(id);story(p);
     zoom=id==='home'?1:1.93;place(p.xyz?.[0]??33,p.xyz?.[2]??-57);

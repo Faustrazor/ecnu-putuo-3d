@@ -3,32 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#e8f3ee">
-<title>漫游华东师大 · 普陀校区</title>
-<meta name="description" content="从中山北路的校门走向丽娃河。俯瞰、漫步或跟随导览，在 3D 校园里看华东师大普陀校区的十处风景。非官方创作。">
+<meta name="theme-color" content="#1c2223">
+<title>华东师范大学 · 普陀校区 3D 漫游</title>
+<meta name="description" content="从中山北路的校门走向丽娃河。俯瞰、漫步或跟随导览，在 3D 校园里看华东师大普陀校区的十一处风景，对照历年校园实拍。非官方作品，采用公开地图和估算数据。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b8393c'/%3E%3Cpath d='M7 31V9h5v22M28 31V9h5v22M12 20Q20 12 28 20v-8H12Z' fill='white'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261214.2">
 </head>
-<body data-mode="fly" data-light="day">
+<body data-mode="walk" data-light="day">
 <main aria-label="华东师范大学普陀校区三维校园">
   <canvas id="scene" aria-label="3D 校园。拖动旋转，滚轮缩放，双击地面漫步。" tabindex="0"></canvas>
   <div class="wash"></div>
   <div id="labels" role="group" aria-label="场景地标"></div>
   <header>
     <button class="brand panel" id="brand" title="回到校园全景">
-      <svg class="seal" viewBox="0 0 56 56" fill="none" aria-hidden="true">
-        <circle cx="28" cy="28" r="26" stroke="currentColor" stroke-width="1.65"/>
-        <circle cx="28" cy="28" r="22.6" stroke="currentColor" stroke-width=".85"/>
-        <path d="M13 37h30M16 34V17h6v17zm18 0V17h6v17zM22 19h12v6c-4-4-8-4-12 0z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M19 17v17m18-17v17M13 32l-2-3V19m-2 6 2 2 2-2m-2-2 2-2m30 11 2-3V19m2 6-2 2-2-2m2-2-2-2M24 13h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-        <text x="28" y="44.4" fill="currentColor" font-size="7" font-family="Georgia,serif" font-weight="bold" text-anchor="middle">1951</text>
-      </svg>
-      <span><strong>华东师范大学</strong><small>普陀校区 <i></i> 3D 校园漫游</small></span>
+      <span><strong>华东师范大学</strong><small>普陀校区 <i></i> 3D 漫游</small></span>
     </button>
     <nav class="modes panel" aria-label="漫游方式">
-      <button id="fly" aria-pressed="true"><i data-icon="layers"></i>俯瞰</button>
-      <button id="walk" aria-pressed="false"><i data-icon="walk"></i>漫步</button>
-      <button id="tour" aria-pressed="false"><i data-icon="route"></i>导览</button>
+      <button id="walk" aria-pressed="true"><i data-icon="walk"></i>漫步</button>
+      <button id="fly" aria-pressed="false"><i data-icon="layers"></i>俯瞰</button>
+      <button id="tour" aria-pressed="false" aria-expanded="false" aria-controls="routes"><i data-icon="route"></i>导览</button>
+      <div id="routes" class="panel" hidden>
+        <button id="follow"><i data-icon="walk"></i><span>沿华夏路漫步<small>东大门至毛泽东像 · 约 579 米</small></span></button>
+        <button id="overview"><i data-icon="layers"></i><span>空中导览<small>依次俯瞰 11 处校园地标</small></span></button>
+      </div>
     </nav>
     <div class="utilities">
       <div class="tools panel">
@@ -60,6 +57,7 @@
   </div>
   <div id="tourbar" class="panel" hidden>
     <span id="progress"></span><span id="stopName"></span>
+    <button id="rate" title="切换步速" aria-label="切换步速" hidden>1×</button>
     <button id="prev" title="上一站" aria-label="上一站"><i data-icon="prev"></i></button>
     <button id="pause" title="暂停导览" aria-label="暂停导览"><i data-icon="pause"></i></button>
     <button id="next" title="下一站" aria-label="下一站"><i data-icon="next"></i></button>
@@ -76,9 +74,14 @@
   </button>
   <div class="joystick" id="joy" aria-label="拖动摇杆移动"><div></div></div>
   <div id="hint"></div>
+  <div id="viewActions">
+    <button id="photo" class="panel" aria-label="查看校园实拍"><i data-icon="camera"></i><span>校园实拍</span></button>
+    <a id="real" href="https://3dmap.ecnu.edu.cn/" target="_blank" rel="noopener noreferrer" title="新窗口打开校方「云萦丽娃」">校方实景 <i data-icon="external"></i></a>
+  </div>
+  <a class="osm" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
   <div id="notice" hidden role="status"></div>
   <nav id="dock" class="panel" aria-label="快速前往"></nav>
-  <div id="load" aria-live="polite"><div class="spinner"></div><strong>漫游华东师大</strong><span>正在载入普陀校区</span></div>
+  <div id="load" aria-live="polite"><div class="spinner"></div><strong>华东师范大学 · 普陀校区</strong><span id="loadingText">正在加载三维场景</span></div>
   <noscript>请启用 JavaScript 以浏览 3D 校园。</noscript>
 </main>
 <dialog id="info" aria-label="操作说明">
@@ -86,8 +89,14 @@
   <h2>怎样逛校园</h2>
   <div class="guide"><i data-icon="layers"></i><div><h3>俯瞰校园</h3><p>拖动旋转，滚轮或双指捏合缩放。右键拖动、双指拖动或方向键平移。双击地面可落地漫步。</p></div></div>
   <div class="guide"><i data-icon="walk"></i><div><h3>自由漫步</h3><p>按 W A S D 或方向键行走，按住 Shift 加速。拖动环顾四周，手机上用左下角摇杆移动。按 Esc 返回俯瞰。</p></div></div>
-  <div class="guide"><i data-icon="route"></i><div><h3>跟随导览</h3><p>从东大门出发，依次游览十处地标。点地图或底部的地标插画，随时切换目的地。</p></div></div>
-  <p class="note">本作品为非官方校园漫游，参考<a href="https://geo.ecnu.edu.cn/2c/a6/c43032a601254/page.htm" target="_blank" rel="noopener noreferrer">学校公布的普陀校区地图</a>绘制。方位与比例经过简化，建筑外观、植物与光照为艺术化表现，仅供游览，不用于实地导航。</p>
+  <div class="guide"><i data-icon="route"></i><div><h3>跟随导览</h3><p>选「沿华夏路漫步」可自动步行到三馆前，点倍速加快，手动移动即可接管。选「空中导览」可依次游览 11 处地标。下方可以直接切换地点、查看历史实拍。</p></div></div>
+  <p class="note">非官方室外模型。根据 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> 和<a href="https://geo.ecnu.edu.cn/2c/a6/c43032a601254/page.htm" target="_blank" rel="noopener noreferrer">校方地图</a>按米建模，未逐栋实测。部分楼高、立面、路宽、植被、雕像细节及水景为估算。请勿用于实地导航。</p>
+  <div class="resources">
+    <a href="https://3dmap.ecnu.edu.cn/" target="_blank" rel="noopener noreferrer">云萦丽娃 · 校方三维地图</a>
+    <a href="https://3dmap.ecnu.edu.cn/scenes/html3/index.html" target="_blank" rel="noopener noreferrer">群贤堂 VR</a>
+    <a href="https://3dmap.ecnu.edu.cn/scenes/html2/index.html" target="_blank" rel="noopener noreferrer">校史馆 VR</a>
+    <a href="https://github.com/Faustrazor/ecnu-putuo-3d/blob/main/SOURCES.md" target="_blank" rel="noopener noreferrer">资料与精度</a>
+  </div>
   <button class="main close done">继续探索</button>
 </dialog>
 <dialog id="atlas" aria-label="校园地图">
@@ -95,15 +104,37 @@
   <h2>校园地图</h2><p id="atlasTip">选择地标或点按地图前往</p>
   <div id="atlasView"><canvas id="plan" width="1000" height="1050"></canvas></div>
 </dialog>
-<script src="three.min.js"></script>
-<script src="campus.js"></script>
-<script src="buildings.js"></script>
-<script src="water.js"></script>
-<script src="gardens.js"></script>
-<script src="scene.js"></script>
-<script src="icons.js"></script>
-<script src="maps.js"></script>
-<script src="fallback.js"></script>
-<script src="explore.js"></script>
+<dialog id="gallery" aria-label="校园实拍">
+  <div class="galleryTop"><h2 id="photoTitle">校园实拍</h2><button class="close round" title="关闭实拍" aria-label="关闭实拍"><i data-icon="close"></i></button></div>
+  <div class="imageFrame">
+    <img id="shot" alt="">
+    <button id="beforePic" title="上一张" aria-label="上一张"><i data-icon="prev"></i></button>
+    <button id="afterPic" title="下一张" aria-label="下一张"><i data-icon="next"></i></button>
+  </div>
+  <div id="caption">
+    <div><strong id="photoName"></strong><small id="photoCount"></small>
+      <p><span id="author"></span> · <a id="lic" href="#" target="_blank" rel="noopener noreferrer"></a> · <a id="original" href="#" target="_blank" rel="noopener noreferrer">查看原图</a></p>
+    </div>
+    <button id="visitPhoto" class="main">前往此处</button>
+  </div>
+</dialog>
+<script src="three.min.js?v=20261214.2"></script>
+<script src="survey.js?v=20261214.2"></script>
+<script src="photos.js?v=20261214.2"></script>
+<script src="geometry.js?v=20261214.2"></script>
+<script src="grove.js?v=20261214.2"></script>
+<script src="light.js?v=20261214.2"></script>
+<script src="campus.js?v=20261214.2"></script>
+<script src="monument.js?v=20261214.2"></script>
+<script src="buildings.js?v=20261214.2"></script>
+<script src="water.js?v=20261214.2"></script>
+<script src="gardens.js?v=20261214.2"></script>
+<script src="street.js?v=20261214.2"></script>
+<script src="optics.js?v=20261214.2"></script>
+<script src="scene.js?v=20261214.2"></script>
+<script src="icons.js?v=20261214.2"></script>
+<script src="maps.js?v=20261214.2"></script>
+<script src="fallback.js?v=20261214.2"></script>
+<script src="explore.js?v=20261214.2"></script>
 </body>
 </html>

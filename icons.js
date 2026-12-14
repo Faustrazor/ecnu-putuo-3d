@@ -1,6 +1,9 @@
 'use strict';
 function icon(name) {
   const d={
+    statue:'<path d="M4 21h16M6 18h12v3M8 18v-6h8v6M7 12h10M9 9c0-2 1-2 1.4-2.7a2.2 2.2 0 1 1 3.2 0C14 7 15 7 15 9Z"/>',
+    camera:'<path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+    external:'<path d="M9 5H4v15h15v-5M12 12l8-8m0 7V4h-7"/>',
     layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
     walk:'<circle cx="14" cy="4" r="1.7" fill="currentColor"/><path d="m6 13 1.4-4L12 7l4 5 3.5.5M12 7l-1.7 7 4 2.5 1 5M10.5 13 8 18l-3 3"/>',
     route:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H17a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8.5"/>',
@@ -33,23 +36,4 @@ function icon(name) {
     key:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/>'
   };
   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85">'+(d[name]||d.hall)+'</svg>';
-}
-// Small, original illustrated landmark keys in the quick-travel strip.
-function drawing(id){
-  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-  const tree=(x,y,s=1,shade='#478462')=>'<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0-12V0" stroke="#875136" stroke-width="1.6"/><path fill="'+shade+'" d="M-1-24Q-10-6-1-5Q8-6-1-24"/><path fill="#95b951" d="M-1-24Q-9-7-1-6"/></g>';
-  const windows=(x,y,w,h,n,step,fill='#465d66')=>repeat(n,i=>'<rect x="'+(x+i*step)+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"/>');
-  const t=tree(9,40,.9)+tree(69,40,1.2)+tree(74,40,.76,'#347053');
-  const garden='<path fill="#9ebf6f" d="m2 39 31-5 43 4-36 6z"/>'+t;
-  let art={
-    home:'<path fill="#80b658" d="M1 31 32 16l47 11-33 18z"/><path fill="#59baba" d="M19 42q27-12 20-23l7 2q4 9-17 22z"/><path fill="none" stroke="#fcefd8" stroke-width="3" d="M11 26 61 37M23 21l46 12"/><path fill="#e9c6a0" d="M18 15h17v14H18zM47 19h17v13H47z"/><path fill="#c45f3d" d="M13 17 24 11l12 3 2 6zm31 5 6-5 15 1 3 5z"/>'+windows(21,20,2,6,3,5)+windows(50,25,2,5,3,5)+tree(10,35,1)+tree(43,27,1.12)+tree(68,34,.97)+tree(52,40,.82),
-    gate:garden+'<path fill="#b89c7a" d="M18 9h13v30H18zM48 9h13v30H48zM31 14h17v15Q40 19 31 29Z"/><path fill="#f3dfb9" d="M15 9h12v30H15zm34 0h10v30H49zM27 12h22v13Q38 15 27 25z"/><path stroke="#ae7644" stroke-width="1.5" d="M16 9h12m20 0h11M13 39h16m18 0h15"/>'+windows(30,15,2,2.5,6,2.9,'#ac4d33')+windows(18,10,1,8,3,2.5,'#bf9c77')+windows(51,10,1,8,3,2.5,'#bf9c77')+'<path d="M38 12V4" stroke="#805f4a"/><path d="M38 4h8l-1 4h-7Z" fill="#d5392c"/>',
-    qunxian:garden+'<path fill="#eacfaa" d="M10 17h58v22H10z"/><path fill="#aa6a46" d="M8 17 16 12h46l8 5z"/>'+repeat(3,i=>windows(14,19+i*6,3,4,11,4.85))+'<path fill="#f7ecd0" d="M25 22h28v3H25zM23 38h32v2H23z"/>'+windows(27,23,3,15,4,7.2,'#fff8dc')+'<path stroke="#b68d65" stroke-width="1" d="M8 17h62m-47 4h32m-34 20h36"/>',
-    siqun:garden+'<path fill="#b44932" d="M16 39V18l23-9 23 9v21z"/><path stroke="#713e30" stroke-width="2.5" d="m12 18 27-11 27 11" fill="none"/><path fill="#334b56" d="M29 22v-4q10-8 20 0v4Zm-1 2h22v15H28z"/>'+windows(20,21,4,14,2,34)+'<path fill="#fff0c9" d="M24 22h30v4H24zM22 38h34v2H22z"/>'+windows(26,25,2.5,13,4,7.64,'#fff5dc'),
-    river:'<path d="M1 35Q16 28 40 30t37 6Q52 46 5 40Z" fill="#58b6bb"/>'+tree(12,34,1.28)+tree(21,32,.89)+tree(66,35,1.12)+tree(71,35,.71)+'<path d="M9 35q30-21 59 0v4q-29-18-59 0Z" fill="#9a7157"/><path d="M9 33q30-21 59 0v4q-29-19-59 0Z" fill="#ffebbc"/><path d="M8 29q30-21 61 0M13 26v6m49-6v6M23 21v6m31-6v6M38 17v6" fill="none" stroke="#ad5137" stroke-width="2"/><path d="M13 39h10m12 3h7m5-4h9" stroke="#dcf3e9" stroke-width="1.7"/>',
-    library:garden+'<path fill="#d09269" d="M21 8h36v31H21z"/><path fill="#d9d4be" d="M18 7h41v3H18zm-6 18h52v14H12Z"/>'+repeat(3,i=>windows(24,12+i*4,6,2.6,4,8)) + windows(13,28,4,9,9,5.7)+'<path d="M26 26h24v13H26Z" fill="#354d59"/><path stroke="#fff3ca" d="M25 39V26h26v13" stroke-width="4" fill="none"/>'+windows(31,25,3,2,3,6,'#865749'),
-    field:t+'<g transform="rotate(-10 39 28)"><ellipse cx="39" cy="30" rx="35" ry="13" fill="#ce6142"/><ellipse cx="39" cy="29" rx="31" ry="10" fill="none" stroke="#ffdeb7"/><ellipse cx="39" cy="29" rx="28" ry="8.7" fill="#81b44d"/><path d="M19 24h40v10H19Zm20 0v10" stroke="#fff8e4" stroke-width="1.2" fill="none"/><ellipse cx="39" cy="29" rx="5" ry="3" stroke="#fff4df" fill="none"/></g>',
-    science:garden+'<path d="M12 20h54v19H12z" fill="#ebdabe"/><path fill="#445461" d="m8 21 6-6h49l6 6z"/>'+repeat(2,i=>windows(15,24+7*i,3,5,10,5))+'<path d="M29 13h20v26H29Z" fill="#fcf2d9"/><path d="M25 16q5-2 8-8l12 1 8 7Z" fill="#4c5d69"/>'+repeat(3,i=>windows(32,18+7*i,3,5,3,5.5))
-  }[id];
-  return '<svg viewBox="0 0 78 48" focusable="false" aria-hidden="true"><ellipse cx="39" cy="40" rx="35" ry="4" fill="#395229" opacity=".13"/>'+art+'</svg>';
 }

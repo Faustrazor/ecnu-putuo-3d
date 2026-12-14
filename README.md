@@ -1,43 +1,43 @@
 # 漫游华东师大 · 普陀校区
 
-[打开 3D 校园](https://faustrazor.github.io/ecnu-putuo-3d/)
+[从东大门进校园](https://faustrazor.github.io/ecnu-putuo-3d/) · [沿华夏路漫步](https://faustrazor.github.io/ecnu-putuo-3d/?mode=avenue) · [三馆前广场](https://faustrazor.github.io/ecnu-putuo-3d/?place=science) · [近看毛泽东像](https://faustrazor.github.io/ecnu-putuo-3d/?place=monument) · [俯瞰全校](https://faustrazor.github.io/ecnu-putuo-3d/?place=home)
 
-从中山北路 3663 号的东大门出发，沿华夏路往西走。路上经过爱之坪和两座桥，可以绕到图书馆，也可以沿丽娃河上行，到夏雨岛走一走。
+从中山北路 3663 号出发，穿过校门，沿华夏路向西走。过赤水桥和丽虹桥后，理科三馆和广场上的毛泽东像就在前方。也可以从桥头转向北，沿丽娃河去共青场和夏雨岛。
 
-这是一个**非官方**的校园室外漫游作品。模型依据公开校园地图和建筑资料手工简化。楼间距离、建筑细部、门禁、植被和道路均有艺术化处理。它不提供实地导航，也不反映当前的入校安排。
+这是一个非官方的室外三维漫游项目。校区平面按米投影，建筑以公开轮廓和高度资料为基础，重点地标参照照片单独建模。缺少实测数据的楼高、立面、植被和雕塑细节有估算。模型不代表实时校况或实际通行条件。详见[资料、精度与许可](SOURCES.md)。
 
 ## 怎么逛
 
-| 模式 | 操作 |
+| 功能 | 操作 |
 | --- | --- |
-| 俯瞰 | 拖动旋转，滚轮缩放，右键拖动或方向键平移。手机支持双指缩放与平移。 |
-| 漫步 | 双击地面，或从地标介绍中选择“在此漫步”。按 WASD 或方向键走，按住 Shift 加速，拖动环顾。手机用左下方摇杆。 |
-| 导览 | 自动游览十站，支持暂停、继续、上一站和下一站。 |
-| 定位 | 点按画面中的地标、底部插画或小地图。按 M 打开地图，H 显隐标签，Home 回到全景，Esc 退出当前模式。 |
-| 氛围 | 右上角切换日间、黄昏和夜晚。环境音默认关闭，开启后会合成风声和鸟鸣。 |
+| 自由漫步 | 拖动环顾，WASD 或方向键行走，按住 Shift 加速。手机使用左下角摇杆。 |
+| 沿华夏路漫步 | 点「导览」进入约 579 米的连续步行路线。可暂停、切换路段和 1×、2×、4× 步速。手动移动即可接管。 |
+| 俯瞰 | 拖动旋转，滚轮缩放，右键拖动或方向键平移。手机双指缩放和平移。双击地面或选择「在此漫步」回到地面。 |
+| 空中导览 | 依次查看 11 处地标。可暂停、继续或切换站点。 |
+| 定位 | 点击场景地标、底部地点或小地图。按 M 打开地图，H 显隐标签，Home 回到全景，Esc 退出当前模式。 |
+| 实拍对照 | 打开照片可左右切换历史实拍，查看拍摄年份与出处，或点「前往此处」回到模型。 |
+| 光照与声音 | 右上角切换日间、黄昏和夜晚。环境音默认关闭。 |
 
-推荐使用支持 WebGL 2 的新版浏览器。无法获得 WebGL 2 上下文时，页面会提供可平移、缩放和点选地标的平面导览。
+可在页面地址后添加 `?place=river` 从丽虹桥出发，或添加 `?mode=fly&place=science` 俯看理科三馆。可选地点为 `home`、`gate`、`qunxian`、`siqun`、`chishui`、`office`、`library`、`river`、`island`、`field`、`monument` 和 `science`。
 
-## 本地使用
+## 本地运行与发布
 
-下载并解压整个项目，直接用浏览器打开 `index.html`。也可以在项目根目录运行 `python -m http.server 8080`，再访问 `http://localhost:8080/`。页面不需要 API 密钥、外部模型服务或在线地图接口。点击“延伸阅读”会前往外部资料页面。
+下载并解压仓库，在含 `index.html` 的目录内运行以下命令，再访问 [本机预览](http://127.0.0.1:8080/)。
 
-所有脚本均为静态资源。发布到 GitHub Pages 时，在仓库的 Settings → Pages 中选择 Deploy from a branch，使用 main 分支根目录。
+```sh
+python -m http.server 8080 --bind 127.0.0.1
+```
 
-## 源文件
+推荐启用硬件加速并使用支持 WebGL 2 的浏览器。缺少 WebGL 2 时提供平面导览。本站自带场景、贴图、实拍和渲染库，无需 API 密钥或构建工具。校方实景、原图和延伸阅读在新窗口打开，访问外部资料需要联网。
 
-- `index.html`、`style.css`、`icons.js` 构成界面与地标插画。
-- `campus.js` 保存局部坐标、游览点、步行落点及导览顺序。
-- `scene.js`、`buildings.js`、`gardens.js`、`water.js` 生成三维场景、日照、人物和水面。
-- `explore.js` 处理相机、键盘、指针、触屏和导览状态。
-- `maps.js` 与 `fallback.js` 绘制方位图及无 WebGL 时的平面导览。
-- `three.min.js` 是随站点分发的 [Three.js r180](https://github.com/mrdoob/three.js/tree/r180) 浏览器构建，许可见 [THREE-LICENSE.txt](THREE-LICENSE.txt)。
+GitHub Pages 发布源为 `main` 分支根目录。
 
-## 参考资料
+## 源码导读
 
-场景与插画使用代码绘制。学校地图和建筑照片仅用于核对空间关系与外观，未打包进网站。
-
-- [华东师范大学地理科学学院 · 普陀校区地图](https://geo.ecnu.edu.cn/2c/a6/c43032a601254/page.htm) 与 [中北校区地图](https://life.ecnu.edu.cn/05/a4/c18590a198052/page.htm)
-- [中山北路校门](https://www.ecnu.edu.cn/info/1094/54917.htm)、[群贤堂与华夏路](https://www.ecnu.edu.cn/info/1095/58394.htm)、[思群堂](https://www.ecnu.edu.cn/info/1426/70396.htm)
-- [丽娃河与丽虹桥](https://ieeic.ecnu.edu.cn/e1/48/c4179a516424/page.htm)、[夏雨岛](https://foundation.ecnu.edu.cn/1f/dd/c30552a335837/page.htm)、[校园里的桥](https://www.shobserver.cn/wx/detail.do?id=84227)
-- [普陀校区图书馆](https://lib.ecnu.edu.cn/zbtsgbj/list.htm)、[共青场](https://jjc.ecnu.edu.cn/e0/d4/c46160a712916/page.htm)、[理科三馆](https://www.ecnu.edu.cn/info/1095/1633.htm)、[办公楼](https://jjc.ecnu.edu.cn/5f/2e/c19424a220974/page.htm)
+- `survey.js` 保存按米投影的地图数据库。© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。
+- `campus.js` 定义地点、碰撞边界与步行路线，`explore.js` 处理视角、输入、导览与图库。
+- `geometry.js`、`scene.js`、`light.js`、`optics.js` 处理几何分组、材质、光照、反射和阴影。
+- `buildings.js`、`monument.js`、`water.js`、`grove.js`、`gardens.js`、`street.js` 分别构建建筑、广场雕塑、水陆地形、树木和街景。
+- `index.html`、`style.css`、`icons.js` 构成界面，`maps.js` 与 `fallback.js` 绘制地图及平面导览。
+- `photos.js` 记录 [19 张实拍的来源和许可](SOURCES.md#校园实拍)。`photos/` 与 `textures/` 存放照片与贴图。
+- `three.min.js` 为 [Three.js r180](https://github.com/mrdoob/three.js/tree/r180) 的精简构建，随附 [MIT 许可](THREE-LICENSE.txt)。
